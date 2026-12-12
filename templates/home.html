@@ -2,7 +2,18 @@
 
 {% block content %}
 <div class="card">
-    <h1>Welcome to TechPath, {{ name }}</h1>
+    <h1><span id="greeting">Welcome</span>, {{ name }}</h1>
+    <p id="focus" class="focus"></p>
+    <div class="cube-scene">
+    <div class="cube">
+        <div class="face front">PY</div>
+        <div class="face back">NET</div>
+        <div class="face right">SEC</div>
+        <div class="face left">WEB</div>
+        <div class="face top">TYPE</div>
+        <div class="face bottom">AI</div>
+    </div>
+</div>
     <div class="stats">
     <div class="stat">
         <span class="stat-number">{{ stats["total_sessions"] }}</span>
@@ -46,4 +57,27 @@
 </script>
 </script>
 <script src="{{ url_for('static', filename='js/countup.js') }}"></script>
+<script>
+    const hour = new Date().getHours();
+    let greeting = "Good evening";
+
+    if (hour < 12) {
+        greeting = "Good morning";
+    } else if (hour < 18) {
+        greeting = "Good afternoon";
+    }
+
+    document.getElementById("greeting").textContent = greeting;
+        const plan = {
+        0: "Coding and reinforcement",
+        1: "Networking foundations",
+        2: "Optional study or rest day",
+        3: "Practical networking",
+        4: "Optional study or rest day",
+        5: "Cybersecurity",
+        6: "Optional study or rest day"
+    };
+
+    document.getElementById("focus").textContent = "Today: " + plan[new Date().getDay()];
+</script>
 {% endblock %}
