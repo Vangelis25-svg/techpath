@@ -283,3 +283,15 @@ body {
     color: var(--bg);
     box-shadow: 0 0 14px rgba(34, 211, 238, 0.6);
 }
+#cursor-glow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 320px;
+    height: 320px;
+    margin: -160px 0 0 -160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(34, 211, 238, 0.28), transparent 70%);
+    pointer-events: none;
+    z-index: -1;
+}

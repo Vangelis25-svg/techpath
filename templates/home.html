@@ -57,7 +57,6 @@
         confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
     }
 </script>
-</script>
 <script src="{{ url_for('static', filename='js/countup.js') }}"></script>
 <script>
     const hour = new Date().getHours();
@@ -66,7 +65,7 @@
     if (hour < 12) {
         greeting = "Good morning";
     } else if (hour < 18) {
-        greeting = "Good afternoon";
+        greeting = "Good afternoon";    
     }
 
     document.getElementById("greeting").textContent = greeting;
@@ -121,4 +120,4 @@
         }
     });
 </script>
-{% endblock %}
+{% endblock %}  
