@@ -1,18 +1,94 @@
+:root {
+    --bg: #0b1020;
+    --panel: #121a33;
+    --text: #e6ecff;
+    --cyan: #22d3ee;
+    --purple: #a78bfa;
+    --pink: #f472b6;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    background: #f4f6f8;
-    color: #1f2933;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(circle at top, #16204a, var(--bg) 60%);
+    color: var(--text);
     margin: 0;
-    padding: 2rem;
+    padding: 1.5rem;
+    min-height: 100vh;
 }
 
 h1 {
-    color: #0b5fff;
+    background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+h2 {
+    color: var(--cyan);
 }
 
 .card {
-    background: white;
-    border-radius: 8px;
+    background: var(--panel);
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    border-radius: 16px;
     padding: 1.5rem;
-    max-width: 600px;
+    max-width: 640px;
+    margin: 0 auto;
+    box-shadow: 0 0 24px rgba(34, 211, 238, 0.15);
+}
+
+a {
+    color: var(--pink);
+}
+
+input, select, textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.6rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid rgba(34, 211, 238, 0.4);
+    border-radius: 8px;
+}
+
+button {
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+    border: none;
+    color: var(--bg);
+    font-weight: bold;
+    padding: 0.7rem 1.4rem;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 640px;
+    margin: 0 auto 1.5rem auto;
+    padding: 0.8rem 1.2rem;
+    background: var(--panel);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 999px;
+    box-shadow: 0 0 18px rgba(167, 139, 250, 0.2);
+}
+
+.nav .brand {
+    font-weight: bold;
+    font-size: 1.2rem;
+    margin-right: auto;
+    background: linear-gradient(90deg, var(--cyan), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.nav a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.nav a:hover {
+    color: var(--cyan);
 }

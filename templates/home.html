@@ -1,31 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TechPath</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-    <div class="card">
-        <h1>Welcome to TechPath, {{ name }}</h1>
-        <p>This page is built from a template.</p>
-        <p><strong>{{ stats["total_sessions"] }}</strong> sessions logged, <strong>{{ stats["total_minutes"] }}</strong> minutes studied</p>
-        <h2>My skills</h2>
-<ul>
-    {% for skill in skills %}
-    <li>{{ skill["name"] }}</li>
-    {% endfor %}
-</ul>
-<h2>Recent sessions</h2>
-<ul>
-    {% for s in sessions %}
-    <li>{{ s["session_date"] }} - {{ s["skill_name"] }}: {{ s["topic"] }} ({{ s["minutes"] }} min)</li>
-    {% else %}
-    <li>No sessions yet.</li>
-    {% endfor %}
-</ul>
-<p><a href="{{ url_for('log_session') }}">Log a session</a></p>
-    </div>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h1>Welcome to TechPath, {{ name }}</h1>
+    <p><strong>{{ stats["total_sessions"] }}</strong> sessions logged, <strong>{{ stats["total_minutes"] }}</strong> minutes studied</p>
+
+    <h2>My skills</h2>
+    <ul>
+        {% for skill in skills %}
+        <li>{{ skill["name"] }}</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Recent sessions</h2>
+    <ul>
+        {% for s in sessions %}
+        <li>{{ s["session_date"] }} - {{ s["skill_name"] }}: {{ s["topic"] }} ({{ s["minutes"] }} min)</li>
+        {% else %}
+        <li>No sessions yet.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
