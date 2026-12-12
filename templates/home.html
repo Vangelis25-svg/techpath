@@ -37,6 +37,8 @@
     <a class="skill-btn" href="{{ url_for('timer', skill=skill['id']) }}">{{ skill["name"] }}</a>
     {% endfor %}
 </div>
+<h2>Minutes per skill</h2>
+<canvas id="skillChart" height="200"></canvas>
 
     <h2>Recent sessions</h2>
     <ul>
@@ -79,5 +81,44 @@
     };
 
     document.getElementById("focus").textContent = "Today: " + plan[new Date().getDay()];
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+    const skillLabels = {{ chart_labels|tojson }};
+    const skillValues = {{ chart_values|tojson }};
+    const neon = [
+        "rgba(34, 211, 238, 0.7)",
+        "rgba(167, 139, 250, 0.7)",
+        "rgba(244, 114, 182, 0.7)",
+        "rgba(52, 211, 153, 0.7)",
+        "rgba(251, 191, 36, 0.7)"
+    ];
+
+    new Chart(document.getElementById("skillChart"), {
+        type: "bar",
+        data: {
+            labels: skillLabels,
+            datasets: [{
+                label: "Minutes",
+                data: skillValues,
+                backgroundColor: neon,
+                borderColor: neon,
+                borderWidth: 2,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: "#e6ecff" }, grid: { display: false } },
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: "#e6ecff" },
+                    grid: { color: "rgba(255, 255, 255, 0.08)" }
+                }
+            }
+        }
+    });
 </script>
 {% endblock %}

@@ -9,6 +9,7 @@ def get_db_connection():
     return connection
 
 @app.route("/")
+@app.route("/")
 def home():
     connection = get_db_connection()
     skills = connection.execute("SELECT * FROM skills").fetchall()
@@ -44,6 +45,20 @@ def home():
         })
 
     days_done = len(studied_days)
+
+    skill_minutes = connection.execute(
+        """
+        SELECT skills.name AS name,
+               COALESCE(SUM(learning_sessions.minutes), 0) AS minutes
+        FROM skills
+        LEFT JOIN learning_sessions ON learning_sessions.skill_id = skills.id
+        GROUP BY skills.id
+        """
+    ).fetchall()
+
+    chart_labels = [row["name"] for row in skill_minutes]
+    chart_values = [row["minutes"] for row in skill_minutes]
+
     connection.close()
     return render_template(
         "home.html",
@@ -53,6 +68,8 @@ def home():
         stats=stats,
         week=week,
         days_done=days_done,
+        chart_labels=chart_labels,
+        chart_values=chart_values,
     )
 @app.route("/log", methods=["GET", "POST"])
 def log_session():
@@ -70,9 +87,11 @@ def log_session():
         )
         connection.commit()
         connection.close()
+        
         return redirect(url_for("home", saved=1))
 
     skills = connection.execute("SELECT * FROM skills").fetchall()
+    
     connection.close()
     return render_template("log.html", skills=skills)
 @app.route("/timer")
