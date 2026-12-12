@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log a session - TechPath</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="card">
+        <h1>Log a learning session</h1>
+        <form method="post">
+            <p>
+                <label for="skill_id">Skill</label><br>
+                <select name="skill_id" id="skill_id">
+                    {% for skill in skills %}
+                    <option value="{{ skill['id'] }}">{{ skill["name"] }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="topic">Topic</label><br>
+                <input type="text" name="topic" id="topic" required>
+            </p>
+            <p>
+                <label for="minutes">Minutes</label><br>
+                <input type="number" name="minutes" id="minutes" min="1" required>
+            </p>
+            <p>
+                <label for="notes">What did you learn?</label><br>
+                <textarea name="notes" id="notes" rows="4"></textarea>
+            </p>
+            <button type="submit">Save session</button>
+        </form>
+    </div>
+</body>
+</html>
