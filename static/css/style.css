@@ -92,3 +92,69 @@ button {
 .nav a:hover {
     color: var(--cyan);
 }
+.stats {
+    display: flex;
+    gap: 1rem;
+    margin: 1.2rem 0;
+}
+
+.stat {
+    flex: 1;
+    text-align: center;
+    padding: 1rem;
+    background: var(--bg);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    border-radius: 14px;
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.2);
+}
+
+.stat-number {
+    display: block;
+    font-size: 2.4rem;
+    font-weight: bold;
+    color: var(--cyan);
+    text-shadow: 0 0 12px rgba(34, 211, 238, 0.6);
+}
+
+.stat-label {
+    color: var(--purple);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.8rem;
+}
+body {
+    font-family: "Rajdhani", "Segoe UI", Arial, sans-serif;
+    font-size: 1.1rem;
+}
+
+h1, h2, .brand, .stat-number {
+    font-family: "Orbitron", sans-serif;
+}
+.card {
+    background: rgba(18, 26, 51, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 32px rgba(167, 139, 250, 0.35);
+}
+body {
+    background: linear-gradient(135deg, #0b1020, #1a1040, #0a2a4a, #0b1020);
+    background-size: 400% 400%;
+    background-attachment: fixed;
+    animation: drift 18s ease infinite;
+}
+
+@keyframes drift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body { animation: none; }
+}
