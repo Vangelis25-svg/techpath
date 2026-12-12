@@ -42,7 +42,7 @@ def log_session():
         )
         connection.commit()
         connection.close()
-        return redirect(url_for("home"))
+    return redirect(url_for("home", saved=1))
 
     skills = connection.execute("SELECT * FROM skills").fetchall()
     connection.close()
