@@ -10,6 +10,12 @@
     <div class="card">
         <h1>Welcome to TechPath, {{ name }}</h1>
         <p>This page is built from a template.</p>
+        <h2>My skills</h2>
+<ul>
+    {% for skill in skills %}
+    <li>{{ skill["name"] }}</li>
+    {% endfor %}
+</ul>
     </div>
 </body>
 </html>
