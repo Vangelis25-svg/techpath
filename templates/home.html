@@ -10,6 +10,7 @@
     <div class="card">
         <h1>Welcome to TechPath, {{ name }}</h1>
         <p>This page is built from a template.</p>
+        <p><strong>{{ stats["total_sessions"] }}</strong> sessions logged, <strong>{{ stats["total_minutes"] }}</strong> minutes studied</p>
         <h2>My skills</h2>
 <ul>
     {% for skill in skills %}

@@ -21,8 +21,11 @@ def home():
         LIMIT 5
         """
     ).fetchall()
+    stats = connection.execute(
+        "SELECT COUNT(*) AS total_sessions, COALESCE(SUM(minutes), 0) AS total_minutes FROM learning_sessions"
+    ).fetchone()
     connection.close()
-    return render_template("home.html", name="Issaka", skills=skills, sessions=sessions)
+    return render_template("home.html", name="Issaka", skills=skills, sessions=sessions, stats=stats)
 @app.route("/log", methods=["GET", "POST"])
 def log_session():
     connection = get_db_connection()
