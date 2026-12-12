@@ -13,7 +13,13 @@
         <span class="stat-label">Minutes</span>
     </div>
 </div>
-
+    <h2>This week</h2>
+<div class="week">
+    {% for d in week %}
+    <div class="day{% if d['done'] %} done{% endif %}{% if d['today'] %} today{% endif %}">{{ d["label"] }}</div>
+    {% endfor %}
+</div>
+<p>{{ days_done }} of 4 study days this week</p>
     <h2>My skills</h2>
 <div class="skill-grid">
     {% for skill in skills %}

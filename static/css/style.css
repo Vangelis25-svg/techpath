@@ -192,3 +192,31 @@ body {
     transform: translateY(-3px) scale(1.04);
     box-shadow: 0 0 18px rgba(34, 211, 238, 0.5);
 }
+.week {
+    display: flex;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.day {
+    flex: 1;
+    text-align: center;
+    padding: 0.7rem 0;
+    border-radius: 12px;
+    border: 1px solid rgba(139, 150, 184, 0.4);
+    color: #8b96b8;
+    font-size: 0.9rem;
+}
+
+.day.today {
+    border-color: var(--purple);
+    color: var(--text);
+}
+
+.day.done {
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    color: var(--bg);
+    border-color: transparent;
+    font-weight: bold;
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.5);
+}
