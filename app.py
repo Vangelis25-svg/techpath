@@ -47,6 +47,12 @@ def log_session():
     skills = connection.execute("SELECT * FROM skills").fetchall()
     connection.close()
     return render_template("log.html", skills=skills)
+@app.route("/timer")
+def timer():
+    connection = get_db_connection()
+    skills = connection.execute("SELECT * FROM skills").fetchall()
+    connection.close()
+    return render_template("timer.html", skills=skills)
 
 @app.route("/about")
 def about():

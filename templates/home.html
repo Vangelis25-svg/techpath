@@ -15,11 +15,11 @@
 </div>
 
     <h2>My skills</h2>
-    <ul>
-        {% for skill in skills %}
-        <li>{{ skill["name"] }}</li>
-        {% endfor %}
-    </ul>
+<div class="skill-grid">
+    {% for skill in skills %}
+    <a class="skill-btn" href="{{ url_for('timer', skill=skill['id']) }}">{{ skill["name"] }}</a>
+    {% endfor %}
+</div>
 
     <h2>Recent sessions</h2>
     <ul>

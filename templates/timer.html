@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Session timer - TechPath{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Session timer</h1>
+
+    <div id="setup">
+        <p>
+            <label for="skill">Skill</label><br>
+            <select id="skill">
+                {% for skill in skills %}
+                <option value="{{ skill['id'] }}">{{ skill["name"] }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label for="topic">Topic</label><br>
+            <input type="text" id="topic" placeholder="What will you study?">
+        </p>
+        <button type="button" id="start-btn">Start session</button>
+    </div>
+
+    <div id="running" hidden>
+        <p id="running-label"></p>
+        <div id="clock">00:00:00</div>
+        <button type="button" id="stop-btn">Stop and save</button>
+    </div>
+
+    <form id="save-form" method="post" action="{{ url_for('log_session') }}">
+        <input type="hidden" name="skill_id" id="form-skill">
+        <input type="hidden" name="topic" id="form-topic">
+        <input type="hidden" name="minutes" id="form-minutes">
+        <input type="hidden" name="notes" id="form-notes" value="">
+        </form>
+</div>
+<script src="{{ url_for('static', filename='js/timer.js') }}"></script>
+{% endblock %}
