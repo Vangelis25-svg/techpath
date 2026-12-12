@@ -304,3 +304,39 @@ body {
     z-index: -2;
     pointer-events: none;
 }
+@media (max-width: 600px) {
+    body {
+        padding: 0.8rem;
+    }
+
+    .nav {
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        border-radius: 20px;
+    }
+
+    .nav .brand {
+        width: 100%;
+    }
+
+    .card {
+        padding: 1rem;
+    }
+
+    .stats {
+        gap: 0.6rem;
+    }
+
+    .stat-number {
+        font-size: 1.8rem;
+    }
+
+    .day {
+        font-size: 0.75rem;
+        padding: 0.5rem 0;
+    }
+
+    .cube-scene {
+        transform: scale(0.8);
+    }
+}
