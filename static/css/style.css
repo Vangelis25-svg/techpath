@@ -261,3 +261,25 @@ body {
     from { transform: rotateX(-20deg) rotateY(0deg); }
     to   { transform: rotateX(-20deg) rotateY(360deg); }
 }
+.quick-picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.quick {
+    background: transparent;
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quick:hover {
+    background: var(--cyan);
+    color: var(--bg);
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.6);
+}

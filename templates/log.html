@@ -22,6 +22,12 @@
             <label for="minutes">Minutes</label><br>
             <input type="number" name="minutes" id="minutes" min="1" required>
         </p>
+        <div class="quick-picks">
+    <button type="button" class="quick" data-minutes="10">10 min</button>
+    <button type="button" class="quick" data-minutes="25">25 min</button>
+    <button type="button" class="quick" data-minutes="35">35 min</button>
+    <button type="button" class="quick" data-minutes="60">60 min</button>
+</div>
         <p>
             <label for="notes">What did you learn?</label><br>
             <textarea name="notes" id="notes" rows="4"></textarea>
@@ -29,4 +35,14 @@
         <button type="submit">Save session</button>
     </form>
 </div>
+<script>
+    const quickButtons = document.querySelectorAll(".quick");
+    const minutesInput = document.getElementById("minutes");
+
+    quickButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            minutesInput.value = button.dataset.minutes;
+        });
+    });
+</script>
 {% endblock %}
