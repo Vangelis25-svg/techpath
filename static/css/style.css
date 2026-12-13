@@ -493,3 +493,13 @@ main {
 [data-theme="light"] .xp-bar {
     background: rgba(27, 35, 71, 0.12);
 }
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 0.6rem;
+}
+
+.actions .suggest-btn {
+    margin-top: 0;
+}

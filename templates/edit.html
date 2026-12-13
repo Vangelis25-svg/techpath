@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+  <h2>Edit session</h2>
+
+  <form method="post" action="{{ url_for('edit_session', session_id=entry['id']) }}">
+    <label for="skill_id">Skill</label>
+    <select name="skill_id" id="skill_id">
+      {% for skill in skills %}
+        <option value="{{ skill['id'] }}" {% if skill['id'] == entry['skill_id'] %}selected{% endif %}>
+          {{ skill["name"] }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <label for="topic">Topic</label>
+    <input type="text" name="topic" id="topic" value="{{ entry['topic'] }}" required>
+
+    <label for="minutes">Minutes</label>
+    <input type="number" name="minutes" id="minutes" min="1" value="{{ entry['minutes'] }}" required>
+
+    <label for="notes">Notes</label>
+    <textarea name="notes" id="notes" rows="3">{{ entry["notes"] }}</textarea>
+
+    <button type="submit">Save changes</button>
+  </form>
+</section>
+{% endblock %}

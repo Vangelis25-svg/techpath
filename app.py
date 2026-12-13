@@ -222,6 +222,39 @@ def about():
 @app.route("/hello")
 def hello():
     return "Hello, Issaka!"
+@app.route("/edit/<int:session_id>", methods=["GET", "POST"])
+def edit_session(session_id):
+    connection = get_db_connection()
+
+    if request.method == "POST":
+        connection.execute(
+            """
+            UPDATE learning_sessions
+            SET skill_id = ?, topic = ?, minutes = ?, notes = ?
+            WHERE id = ?
+            """,
+            (
+                request.form["skill_id"],
+                request.form["topic"],
+                int(request.form["minutes"]),
+                request.form["notes"],
+                session_id,
+            ),
+        )
+        connection.commit()
+        connection.close()
+        return redirect(url_for("history"))
+
+    entry = connection.execute(
+        "SELECT * FROM learning_sessions WHERE id = ?", (session_id,)
+    ).fetchone()
+    skills = connection.execute("SELECT * FROM skills").fetchall()
+    connection.close()
+
+    if entry is None:
+        return redirect(url_for("history"))
+
+    return render_template("edit.html", entry=entry, skills=skills)
 
 if __name__ == "__main__":
     app.run(debug=True)
