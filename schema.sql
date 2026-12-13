@@ -11,3 +11,10 @@ CREATE TABLE IF NOT EXISTS learning_sessions (
     session_date TEXT NOT NULL DEFAULT (date('now')),
     FOREIGN KEY (skill_id) REFERENCES skills (id)
 );
+CREATE TABLE IF NOT EXISTS typing_sessions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    wpm INTEGER NOT NULL,
+    accuracy INTEGER NOT NULL,
+    minutes INTEGER NOT NULL,
+    session_date TEXT NOT NULL DEFAULT (date('now'))
+);

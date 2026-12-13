@@ -158,6 +158,45 @@ def delete_session(session_id):
     connection.close()
     return redirect(url_for("history"))
 
+@app.route("/typing", methods=["GET", "POST"])
+def typing_page():
+    connection = get_db_connection()
+
+    if request.method == "POST":
+        wpm = request.form["wpm"]
+        accuracy = request.form["accuracy"]
+        minutes = request.form["minutes"]
+
+        connection.execute(
+            "INSERT INTO typing_sessions (wpm, accuracy, minutes) VALUES (?, ?, ?)",
+            (wpm, accuracy, minutes),
+        )
+        connection.commit()
+        connection.close()
+        return redirect(url_for("typing_page"))
+
+    tests = connection.execute(
+        "SELECT * FROM typing_sessions ORDER BY id DESC LIMIT 10"
+    ).fetchall()
+    best = connection.execute(
+        "SELECT MAX(wpm) AS best_wpm FROM typing_sessions"
+    ).fetchone()
+    chart_rows = connection.execute(
+        "SELECT session_date, wpm, accuracy FROM typing_sessions ORDER BY id"
+    ).fetchall()
+    chart_labels = [row["session_date"] for row in chart_rows]
+    chart_wpm = [row["wpm"] for row in chart_rows]
+    chart_accuracy = [row["accuracy"] for row in chart_rows]
+    connection.close()
+    return render_template(
+        "typing.html",
+        tests=tests,
+        best=best,
+        chart_labels=chart_labels,
+        chart_wpm=chart_wpm,
+        chart_accuracy=chart_accuracy,
+    )
+
 @app.route("/about")
 def about():
     return "TechPath tracks my learning."

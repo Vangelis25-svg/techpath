@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Typing - TechPath{% endblock %}
+
+{% block content %}
+<div class="card">  
+    <h1>Typing tracker</h1>
+
+    <div class="stats">
+        <div class="stat">
+            <span class="stat-number">{{ best["best_wpm"] or 0 }}</span>
+            <span class="stat-label">Best WPM</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">{{ tests|length }}</span>
+            <span class="stat-label">Recent tests</span>
+        </div>
+    </div>
+    <h2>Progress</h2>
+<canvas id="typingChart" height="200"></canvas>
+
+    <h2>Log a typing test</h2>
+    <form method="post">
+        <p>
+            <label for="wpm">Speed (WPM)</label><br>
+            <input type="number" name="wpm" id="wpm" min="1" required>
+        </p>
+        <p>
+            <label for="accuracy">Accuracy (%)</label><br>
+            <input type="number" name="accuracy" id="accuracy" min="0" max="100" required>
+        </p>
+        <p>
+            <label for="minutes">Minutes practised</label><br>
+            <input type="number" name="minutes" id="minutes" min="1" required>
+        </p>
+        <button type="submit">Save test</button>
+    </form>
+
+   <p>Practise on <a href="https://www.typing.com" target="_blank" rel="noopener">typing.com</a>, then log your speed and accuracy here.</p>
+
+    <h2>Recent tests</h2>
+    <ul>
+        {% for t in tests %}
+        <li>{{ t["session_date"] }} - {{ t["wpm"] }} WPM, {{ t["accuracy"] }}% accuracy ({{ t["minutes"] }} min)</li>
+        {% else %}
+        <li>No tests yet.</li>
+        {% endfor %}
+    </ul>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+
+new Chart(document.getElementById("typingChart"), {
+        type: "line",
+        data: {
+            labels: {{ chart_labels|tojson }},
+            datasets: [
+                {
+                    label: "WPM",
+                    data: {{ chart_wpm|tojson }},
+                    borderColor: "#22d3ee",
+                    backgroundColor: "rgba(34, 211, 238, 0.2)",
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 5
+                },
+                {
+                    label: "Accuracy %",
+                    data: {{ chart_accuracy|tojson }},
+                    borderColor: "#f472b6",
+                    backgroundColor: "rgba(244, 114, 182, 0.15)",
+                    tension: 0.35,
+                    pointRadius: 5
+                }
+            ]
+        },
+        options: {
+            plugins: { legend: { labels: { color: "#e6ecff" } } },
+            scales: {
+                x: { ticks: { color: "#e6ecff" }, grid: { display: false } },
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: "#e6ecff" },
+                    grid: { color: "rgba(255, 255, 255, 0.08)" }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
