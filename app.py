@@ -7,8 +7,6 @@ def get_db_connection():
     connection = sqlite3.connect("instance/techpath.db")
     connection.row_factory = sqlite3.Row
     return connection
-
-@app.route("/")
 @app.route("/")
 def home():
     connection = get_db_connection()
@@ -100,6 +98,29 @@ def timer():
     skills = connection.execute("SELECT * FROM skills").fetchall()
     connection.close()
     return render_template("timer.html", skills=skills)
+
+@app.route("/history")
+def history():
+    connection = get_db_connection()
+    sessions = connection.execute(
+        """
+        SELECT learning_sessions.id, learning_sessions.session_date,
+               skills.name AS skill_name, learning_sessions.topic,
+               learning_sessions.minutes, learning_sessions.notes
+        FROM learning_sessions
+        JOIN skills ON learning_sessions.skill_id = skills.id
+        ORDER BY learning_sessions.id DESC
+        """
+    ).fetchall()
+    connection.close()
+    return render_template("history.html", sessions=sessions)
+@app.route("/delete/<int:session_id>", methods=["POST"])
+def delete_session(session_id):
+    connection = get_db_connection()
+    connection.execute("DELETE FROM learning_sessions WHERE id = ?", (session_id,))
+    connection.commit()
+    connection.close()
+    return redirect(url_for("history"))
 
 @app.route("/about")
 def about():
