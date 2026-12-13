@@ -48,6 +48,20 @@
     {% endfor %}
 </div>
 <p>{{ days_done }} of 4 study days this week</p>
+<section class="card goal-card">
+  <p class="suggest-label">Weekly goal</p>
+  <h2 class="suggest-title">{{ weekly_total }} / {{ weekly_goal }} min</h2>
+  <div class="xp-bar">
+    <div class="xp-fill" style="--progress: {{ goal_percent }}%"></div>
+  </div>
+  <p class="suggest-note">
+    {% if goal_percent >= 100 %}
+      Goal reached. Amazing work this week!
+    {% else %}
+      {{ weekly_goal - weekly_total }} min to go this week.
+    {% endif %}
+  </p>
+</section>
 {% if suggestion %}
 <section class="card suggest-card">
   <p class="suggest-label">Suggested next step</p>

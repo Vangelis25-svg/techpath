@@ -107,7 +107,11 @@ def home():
 
     chart_labels = [row["name"] for row in skill_minutes]
     chart_values = [row["minutes"] for row in skill_minutes]
-
+    
+    weekly_goal = 150
+    weekly_total = sum(row["minutes"] for row in weekly_minutes)
+    goal_percent = min(100, round(weekly_total / weekly_goal * 100))
+    
     connection.close()
     return render_template(
         "home.html",
@@ -122,7 +126,11 @@ def home():
         level=level,
         suggestion=suggestion,
         best_typing=best_typing,
+        weekly_goal=weekly_goal,
+        weekly_total=weekly_total,
+        goal_percent=goal_percent,
     )
+   
 @app.route("/log", methods=["GET", "POST"])
 def log_session():
     connection = get_db_connection()
