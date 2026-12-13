@@ -1,4 +1,4 @@
-const tiltCards = document.querySelectorAll(".card, .skill-btn, .stat");
+const tiltCards = document.querySelectorAll(".skill-btn, .stat");
 
 tiltCards.forEach(function (card) {
     card.addEventListener("mousemove", function (event) {

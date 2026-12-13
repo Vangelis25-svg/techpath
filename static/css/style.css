@@ -407,3 +407,22 @@ body {
     color: #8b96b8;
     font-size: 0.95rem;
 }
+.xp-toast {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
+    padding: 0.8rem 1.4rem;
+    border-radius: 999px;
+    font-family: "Orbitron", sans-serif;
+    font-weight: 700;
+    color: var(--bg);
+    background: linear-gradient(90deg, var(--cyan), var(--pink));
+    box-shadow: 0 0 24px rgba(34, 211, 238, 0.8);
+    transform: translateX(150%);
+    transition: transform 0.5s ease;
+    z-index: 10;
+}
+
+.xp-toast.show {
+    transform: translateX(0);
+}
