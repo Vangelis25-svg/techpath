@@ -279,6 +279,30 @@ def set_goal():
     connection.commit()
     connection.close()
     return redirect(url_for("home"))
+@app.route("/journal")
+def journal():
+    connection = get_db_connection()
+    rows = connection.execute(
+        """
+        SELECT learning_sessions.session_date, skills.name AS skill_name,
+               learning_sessions.topic, learning_sessions.minutes
+        FROM learning_sessions
+        JOIN skills ON learning_sessions.skill_id = skills.id
+        ORDER BY learning_sessions.session_date DESC, learning_sessions.id DESC
+        """
+    ).fetchall()
+    connection.close()
+
+    days = {}
+    for row in rows:
+        day = days.setdefault(
+            row["session_date"],
+            {"date": row["session_date"], "total": 0, "entries": []},
+        )
+        day["total"] += row["minutes"]
+        day["entries"].append(row)
+
+    return render_template("journal.html", days=list(days.values()))
 
 if __name__ == "__main__":
     app.run(debug=True)

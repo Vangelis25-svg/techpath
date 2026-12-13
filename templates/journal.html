@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Learning log - TechPath{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Learning log</h1>
+
+    {% if days %}
+        {% for day in days %}
+        <h2>{{ day["date"] }} <span class="meta">{{ day["total"] }} min</span></h2>
+        <ul class="history">
+            {% for entry in day["entries"] %}
+            <li>
+                <strong>{{ entry["skill_name"] }}</strong>: {{ entry["topic"] }}
+                <span class="meta">{{ entry["minutes"] }} min</span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endfor %}
+    {% else %}
+        <p>Nothing logged yet. Start a session to fill your log!</p>
+    {% endif %}
+</div>
+{% endblock %}
