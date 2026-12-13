@@ -14,6 +14,23 @@
         <div class="face bottom">AI</div>
     </div>
 </div>
+<div class="level-card">
+    <div class="level-top">
+        <span class="level-badge">LV {{ level["level"] }}</span>
+        <span class="level-title">{{ level["title"] }}</span>
+    </div>
+    <div class="xp-bar">
+        <div class="xp-fill" style="--progress: {{ level['progress'] }}%"></div>
+    </div>
+    <p class="xp-text">
+        {{ level["xp"] }} XP
+        {% if level["next_needed"] %}
+        / {{ level["next_needed"] }} XP for the next level
+        {% else %}
+        - top level reached!
+        {% endif %}
+    </p>
+</div>
     <div class="stats">
     <div class="stat">
         <span class="stat-number">{{ stats["total_sessions"] }}</span>

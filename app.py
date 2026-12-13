@@ -7,6 +7,40 @@ def get_db_connection():
     connection = sqlite3.connect("instance/techpath.db")
     connection.row_factory = sqlite3.Row
     return connection
+LEVELS = [
+    (0, "Newbie Node"),
+    (100, "Packet Sniffer"),
+    (300, "Script Runner"),
+    (600, "Code Weaver"),
+    (1000, "Network Ninja"),
+    (1500, "Cyber Guardian"),
+    (2500, "Tech Master"),
+]
+
+
+def get_level(total_xp):
+    level_index = 0
+    for i, (needed, title) in enumerate(LEVELS):
+        if total_xp >= needed:
+            level_index = i
+
+    current_needed, title = LEVELS[level_index]
+
+    if level_index + 1 < len(LEVELS):
+        next_needed = LEVELS[level_index + 1][0]
+        progress = (total_xp - current_needed) / (next_needed - current_needed) * 100
+    else:
+        next_needed = None
+        progress = 100
+
+    return {
+        "level": level_index + 1,
+        "title": title,
+        "xp": total_xp,
+        "next_needed": next_needed,
+        "progress": round(progress),
+    }
+
 @app.route("/")
 def home():
     connection = get_db_connection()
@@ -24,6 +58,7 @@ def home():
     stats = connection.execute(
         "SELECT COUNT(*) AS total_sessions, COALESCE(SUM(minutes), 0) AS total_minutes FROM learning_sessions"
     ).fetchone()
+    level = get_level(stats["total_minutes"])
     today = date.today()
     week_start = today - timedelta(days=today.weekday())
 
@@ -68,6 +103,7 @@ def home():
         days_done=days_done,
         chart_labels=chart_labels,
         chart_values=chart_values,
+        level=level,
     )
 @app.route("/log", methods=["GET", "POST"])
 def log_session():
