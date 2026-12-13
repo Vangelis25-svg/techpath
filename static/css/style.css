@@ -471,3 +471,22 @@ body {
 main {
   animation: page-in 0.5s ease-out;
 }
+
+[data-theme="light"] {
+    --bg: #eef2ff;
+    --panel: #ffffff;
+    --text: #1b2347;
+    --cyan: #0891b2;
+    --purple: #7c3aed;
+    --pink: #db2777;
+}
+[data-theme="light"] body {
+    background: linear-gradient(135deg, #eef2ff, #e0e7ff, #cffafe, #eef2ff);
+    background-size: 400% 400%;
+    background-attachment: fixed;
+}
+
+[data-theme="light"] .card {
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(124, 58, 237, 0.25);
+}
