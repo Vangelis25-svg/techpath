@@ -62,6 +62,11 @@
     {% endif %}
   </p>
 </section>
+  <form method="post" action="{{ url_for('set_goal') }}" class="goal-form">
+    <label for="goal">Change goal (minutes)</label>
+    <input type="number" name="goal" id="goal" min="1" value="{{ weekly_goal }}" required>
+    <button type="submit">Save goal</button>
+  </form>
 {% if suggestion %}
 <section class="card suggest-card">
   <p class="suggest-label">Suggested next step</p>

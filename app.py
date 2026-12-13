@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from multiprocessing.dummy import connection
 import sqlite3
 from flask import Flask, render_template, request, redirect, url_for
 
@@ -108,10 +109,13 @@ def home():
     chart_labels = [row["name"] for row in skill_minutes]
     chart_values = [row["minutes"] for row in skill_minutes]
     
-    weekly_goal = 150
+    goal_row = connection.execute(
+        "SELECT value FROM settings WHERE key = 'weekly_goal'"
+    ).fetchone()
+    weekly_goal = int(goal_row["value"]) if goal_row else 150
     weekly_total = sum(row["minutes"] for row in weekly_minutes)
     goal_percent = min(100, round(weekly_total / weekly_goal * 100))
-    
+
     connection.close()
     return render_template(
         "home.html",
@@ -263,6 +267,18 @@ def edit_session(session_id):
         return redirect(url_for("history"))
 
     return render_template("edit.html", entry=entry, skills=skills)
+@app.route("/goal", methods=["POST"])
+def set_goal():
+    goal = max(1, int(request.form["goal"]))
+
+    connection = get_db_connection()
+    connection.execute(
+        "INSERT OR REPLACE INTO settings (key, value) VALUES ('weekly_goal', ?)",
+        (str(goal),),
+    )
+    connection.commit()
+    connection.close()
+    return redirect(url_for("home"))
 
 if __name__ == "__main__":
     app.run(debug=True)
