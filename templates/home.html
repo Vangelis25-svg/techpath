@@ -48,6 +48,20 @@
     {% endfor %}
 </div>
 <p>{{ days_done }} of 4 study days this week</p>
+{% if suggestion %}
+<section class="card suggest-card">
+  <p class="suggest-label">Suggested next step</p>
+  <h2 class="suggest-title">{{ suggestion["name"] }}</h2>
+  <p class="suggest-note">
+    {% if suggestion["minutes"] == 0 %}
+      You haven't studied this yet this week. A quick 10 minutes is a great start.
+    {% else %}
+      Only {{ suggestion["minutes"] }} min this week, the lowest of your skills.
+    {% endif %}
+  </p>
+  <a class="suggest-btn" href="{{ url_for('timer', skill=suggestion['id']) }}">Start now</a>
+</section>
+{% endif %}
     <h2>My skills</h2>
 <div class="skill-grid">
     {% for skill in skills %}

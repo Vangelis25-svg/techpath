@@ -78,7 +78,20 @@ def home():
         })
 
     days_done = len(studied_days)
-
+    weekly_minutes = connection.execute(
+        """
+        SELECT skills.id AS id, skills.name AS name,
+               COALESCE(SUM(learning_sessions.minutes), 0) AS minutes
+        FROM skills
+        LEFT JOIN learning_sessions
+               ON learning_sessions.skill_id = skills.id
+              AND learning_sessions.session_date >= ?
+        GROUP BY skills.id
+        ORDER BY minutes ASC, skills.id ASC
+        """,
+        (week_start.isoformat(),),
+    ).fetchall()
+    suggestion = weekly_minutes[0] if weekly_minutes else None
     skill_minutes = connection.execute(
         """
         SELECT skills.name AS name,
@@ -104,6 +117,7 @@ def home():
         chart_labels=chart_labels,
         chart_values=chart_values,
         level=level,
+        suggestion=suggestion,
     )
 @app.route("/log", methods=["GET", "POST"])
 def log_session():

@@ -426,3 +426,34 @@ body {
 .xp-toast.show {
     transform: translateX(0);
 }
+.suggest-card {
+  border: 1px solid var(--cyan);
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+}
+
+.suggest-label {
+  color: var(--cyan);
+  font-family: "Orbitron", sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.suggest-title {
+  margin: 6px 0;
+}
+
+.suggest-btn {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cyan), var(--purple));
+  color: #0b1020;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.suggest-btn:hover {
+  box-shadow: 0 0 20px var(--purple);
+}
