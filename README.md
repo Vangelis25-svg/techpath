@@ -1,6 +1,7 @@
 # TechPath
 
 A personal learning tracker I'm building to stay consistent while I study cybersecurity, networking, typing, Python and web development.
+![TechPath dashboard](docs/dashboard.png)
 
 ## What it does
 
