@@ -490,3 +490,6 @@ main {
     background: rgba(255, 255, 255, 0.7);
     border: 1px solid rgba(124, 58, 237, 0.25);
 }
+[data-theme="light"] .xp-bar {
+    background: rgba(27, 35, 71, 0.12);
+}
