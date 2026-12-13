@@ -92,6 +92,9 @@ def home():
         (week_start.isoformat(),),
     ).fetchall()
     suggestion = weekly_minutes[0] if weekly_minutes else None
+    best_typing = connection.execute(
+        "SELECT MAX(wpm) AS best FROM typing_sessions"
+    ).fetchone()
     skill_minutes = connection.execute(
         """
         SELECT skills.name AS name,
@@ -118,6 +121,7 @@ def home():
         chart_values=chart_values,
         level=level,
         suggestion=suggestion,
+        best_typing=best_typing,
     )
 @app.route("/log", methods=["GET", "POST"])
 def log_session():

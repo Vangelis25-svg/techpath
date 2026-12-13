@@ -62,6 +62,17 @@
   <a class="suggest-btn" href="{{ url_for('timer', skill=suggestion['id']) }}">Start now</a>
 </section>
 {% endif %}
+<section class="card typing-tile">
+  <p class="suggest-label">Typing</p>
+  {% if best_typing["best"] %}
+    <h2 class="suggest-title">{{ best_typing["best"] }} WPM</h2>
+    <p class="suggest-note">Your best speed so far.</p>
+  {% else %}
+    <h2 class="suggest-title">No tests yet</h2>
+    <p class="suggest-note">Take a typing test to set your first record.</p>
+  {% endif %}
+  <a class="suggest-btn" href="{{ url_for('typing_page') }}">Open typing</a>
+</section>
     <h2>My skills</h2>
 <div class="skill-grid">
     {% for skill in skills %}
