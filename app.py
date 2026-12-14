@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 import os
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, send_file
 from werkzeug.security import check_password_hash
 
 app = Flask(__name__)
@@ -376,6 +376,10 @@ def mark_review():
     connection.commit()
     connection.close()
     return redirect(url_for("home"))
+@app.route("/backup")
+def backup():
+    filename = "techpath-" + date.today().isoformat() + ".db"
+    return send_file("instance/techpath.db", as_attachment=True, download_name=filename)
 
 if __name__ == "__main__":
     app.run(debug=True)
