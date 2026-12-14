@@ -503,3 +503,11 @@ main {
 .actions .suggest-btn {
     margin-top: 0;
 }
+.reminder-card {
+  border: 1px solid var(--pink);
+  box-shadow: 0 0 18px rgba(244, 114, 182, 0.35);
+}
+
+.reminder-card .suggest-label {
+  color: var(--pink);
+}

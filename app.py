@@ -79,6 +79,7 @@ def home():
         })
 
     days_done = len(studied_days)
+    studied_today = today.isoformat() in studied_days
     weekly_minutes = connection.execute(
         """
         SELECT skills.id AS id, skills.name AS name,
@@ -133,6 +134,7 @@ def home():
         weekly_goal=weekly_goal,
         weekly_total=weekly_total,
         goal_percent=goal_percent,
+        studied_today=studied_today,
     )
    
 @app.route("/log", methods=["GET", "POST"])
