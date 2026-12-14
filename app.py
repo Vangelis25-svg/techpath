@@ -128,6 +128,38 @@ def home():
     weekly_total = sum(row["minutes"] for row in weekly_minutes)
     goal_percent = min(100, round(weekly_total / weekly_goal * 100))
 
+    done_rows = connection.execute(
+        "SELECT session_id, interval_days FROM reviews"
+    ).fetchall()
+    done = {(r["session_id"], r["interval_days"]) for r in done_rows}
+
+    recent = connection.execute(
+        """
+        SELECT learning_sessions.id, learning_sessions.session_date,
+               learning_sessions.topic, skills.name AS skill_name
+        FROM learning_sessions
+        JOIN skills ON learning_sessions.skill_id = skills.id
+        WHERE learning_sessions.session_date >= ?
+        """,
+        ((today - timedelta(days=30)).isoformat(),),
+    ).fetchall()
+
+    due_reviews = []
+    for s in recent:
+        studied = date.fromisoformat(s["session_date"])
+        for interval in (1, 3, 7, 14):
+            due_date = studied + timedelta(days=interval)
+            if due_date <= today and (s["id"], interval) not in done:
+                due_reviews.append({
+                    "session_id": s["id"],
+                    "interval": interval,
+                    "topic": s["topic"],
+                    "skill": s["skill_name"],
+                    "days_late": (today - due_date).days,
+                })
+    due_reviews.sort(key=lambda r: -r["days_late"])
+    due_reviews = due_reviews[:5]
+
     connection.close()
     return render_template(
         "home.html",
@@ -146,6 +178,7 @@ def home():
         weekly_total=weekly_total,
         goal_percent=goal_percent,
         studied_today=studied_today,
+        due_reviews=due_reviews,
     )
    
 @app.route("/log", methods=["GET", "POST"])
@@ -332,6 +365,17 @@ def login():
 def logout():
     session.clear()
     return redirect(url_for("login"))
+
+@app.route("/review", methods=["POST"])
+def mark_review():
+    connection = get_db_connection()
+    connection.execute(
+        "INSERT OR IGNORE INTO reviews (session_id, interval_days) VALUES (?, ?)",
+        (request.form["session_id"], request.form["interval"]),
+    )
+    connection.commit()
+    connection.close()
+    return redirect(url_for("home"))
 
 if __name__ == "__main__":
     app.run(debug=True)

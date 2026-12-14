@@ -22,3 +22,11 @@ CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    session_id INTEGER NOT NULL,
+    interval_days INTEGER NOT NULL,
+    done_date TEXT NOT NULL DEFAULT (date('now')),
+    UNIQUE (session_id, interval_days),
+    FOREIGN KEY (session_id) REFERENCES learning_sessions (id)
+);

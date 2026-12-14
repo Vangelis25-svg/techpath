@@ -48,6 +48,32 @@
     {% endfor %}
 </div>
 <p>{{ days_done }} of 4 study days this week</p>
+{% if due_reviews %}
+<section class="card review-card">
+  <p class="suggest-label">Revision due</p>
+  <ul class="history">
+    {% for r in due_reviews %}
+    <li>
+      <strong>{{ r["skill"] }}</strong>: {{ r["topic"] }}
+      <span class="meta">
+        Day {{ r["interval"] }} review{% if r["days_late"] > 0 %}, {{ r["days_late"] }} day(s) late{% endif %}
+      </span>
+      <form method="post" action="{{ url_for('mark_review') }}">
+        <input type="hidden" name="session_id" value="{{ r['session_id'] }}">
+        <input type="hidden" name="interval" value="{{ r['interval'] }}">
+        <button type="submit">Done</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% if not studied_today %}
+<section class="card reminder-card">
+  <p class="suggest-label">Reminder</p>
+  <p class="suggest-note">You haven't logged a session today. Even 10 minutes keeps your week moving.</p>
+</section>
+{% endif %}
 <section class="card goal-card">
   <p class="suggest-label">Weekly goal</p>
   <h2 class="suggest-title">{{ weekly_total }} / {{ weekly_goal }} min</h2>
