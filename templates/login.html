@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Login - TechPath{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h2>Welcome back</h2>
+
+  {% if error %}
+    <p class="suggest-note">{{ error }}</p>
+  {% endif %}
+
+  <form method="post">
+    <label for="password">Password</label>
+    <input type="password" name="password" id="password" required autofocus>
+    <button type="submit">Log in</button>
+  </form>
+</section>
+{% endblock %}

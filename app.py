@@ -1,9 +1,20 @@
 from datetime import date, timedelta
-from multiprocessing.dummy import connection
+import os
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, session
+from werkzeug.security import check_password_hash
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("TECHPATH_SECRET", "dev-only-change-me")
+PASSWORD_HASH = os.environ.get("TECHPATH_PASSWORD_HASH")
+@app.before_request
+def require_login():
+    if not PASSWORD_HASH:
+        return
+    if request.endpoint in ("login", "static"):
+        return
+    if not session.get("logged_in"):
+        return redirect(url_for("login"))
 def get_db_connection():
     connection = sqlite3.connect("instance/techpath.db")
     connection.row_factory = sqlite3.Row
@@ -305,6 +316,22 @@ def journal():
         day["entries"].append(row)
 
     return render_template("journal.html", days=list(days.values()))
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = None
+    if request.method == "POST":
+        if PASSWORD_HASH and check_password_hash(PASSWORD_HASH, request.form["password"]):
+            session["logged_in"] = True
+            return redirect(url_for("home"))
+        error = "Wrong password."
+    return render_template("login.html", error=error)
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
 
 if __name__ == "__main__":
     app.run(debug=True)
