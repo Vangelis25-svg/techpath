@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Scholarships - TechPath{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Scholarships</h1>
+  <p class="suggest-note">Always confirm deadlines on the official page before you rely on them.</p>
+
+  {% if items %}
+  <ul class="history">
+    {% for s in items %}
+    <li>
+      <strong>{{ s["name"] }}</strong>
+      {% if s["provider"] %}({{ s["provider"] }}){% endif %}
+      <span class="meta">{{ s["status"] }}</span>
+      <p class="notes">
+        {% if s["deadline"] %}
+          Deadline: {{ s["deadline"] }}
+          {% if s["deadline_verified"] %}(verified){% else %}(NOT verified){% endif %}
+        {% else %}
+          No deadline saved yet
+        {% endif %}
+      </p>
+      {% if s["link"] %}<p class="notes"><a href="{{ s['link'] }}" target="_blank" rel="noopener">Official page</a></p>{% endif %}
+      {% if s["notes"] %}<p class="notes">{{ s["notes"] }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No scholarships saved yet. Add your first one below.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Add a scholarship</h2>
+  <form method="post">
+    <label for="name">Name</label>
+    <input type="text" name="name" id="name" required>
+
+    <label for="provider">Provider</label>
+    <input type="text" name="provider" id="provider">
+
+    <label for="deadline">Deadline</label>
+    <input type="date" name="deadline" id="deadline">
+
+    <label><input type="checkbox" name="verified"> I confirmed this deadline on the official page</label>
+
+    <label for="status">Status</label>
+    <select name="status" id="status">
+      <option>Researching</option>
+      <option>Preparing</option>
+      <option>Submitted</option>
+      <option>Closed</option>
+    </select>
+
+    <label for="link">Official link</label>
+    <input type="url" name="link" id="link">
+
+    <label for="notes">Notes</label>
+    <textarea name="notes" id="notes" rows="3"></textarea>
+
+    <button type="submit">Save scholarship</button>
+  </form>
+</section>
+{% endblock %}

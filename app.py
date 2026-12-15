@@ -381,5 +381,36 @@ def backup():
     filename = "techpath-" + date.today().isoformat() + ".db"
     return send_file("instance/techpath.db", as_attachment=True, download_name=filename)
 
+@app.route("/scholarships", methods=["GET", "POST"])
+def scholarships():
+    connection = get_db_connection()
+
+    if request.method == "POST":
+        connection.execute(
+            """
+            INSERT INTO scholarships
+                (name, provider, deadline, deadline_verified, status, link, notes)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                request.form["name"],
+                request.form["provider"],
+                request.form["deadline"] or None,
+                1 if request.form.get("verified") else 0,
+                request.form["status"],
+                request.form["link"],
+                request.form["notes"],
+            ),
+        )
+        connection.commit()
+        connection.close()
+        return redirect(url_for("scholarships"))
+
+    items = connection.execute(
+        "SELECT * FROM scholarships ORDER BY deadline IS NULL, deadline ASC, id DESC"
+    ).fetchall()
+    connection.close()
+    return render_template("scholarships.html", items=items)
+
 if __name__ == "__main__":
     app.run(debug=True)

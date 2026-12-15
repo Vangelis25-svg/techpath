@@ -30,3 +30,13 @@ CREATE TABLE IF NOT EXISTS reviews (
     UNIQUE (session_id, interval_days),
     FOREIGN KEY (session_id) REFERENCES learning_sessions (id)
 );
+CREATE TABLE IF NOT EXISTS scholarships (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    provider TEXT,
+    deadline TEXT,
+    deadline_verified INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'Researching',
+    link TEXT,
+    notes TEXT
+);
