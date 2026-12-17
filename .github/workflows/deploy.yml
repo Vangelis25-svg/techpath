@@ -23,6 +23,7 @@ jobs:
           import base64
           from urllib.request import Request, urlopen
           from urllib.parse import urlencode
+          from urllib.error import HTTPError
 
           token = os.environ["PA_TOKEN"]
           base = "https://www.pythonanywhere.com"
@@ -42,8 +43,14 @@ jobs:
                   method=method
               )
 
-              with urlopen(req, timeout=30) as response:
-                  result = response.read().decode()
+              try:
+                  with urlopen(req, timeout=30) as response:
+                      result = response.read().decode()
+              except HTTPError as error:
+                  details = error.read().decode()
+                  raise RuntimeError(
+                      f"PythonAnywhere API error {error.code}: {details}"
+                  )
 
               try:
                   return json.loads(result)
@@ -90,11 +97,23 @@ jobs:
                   "Deployment did not finish. Check PythonAnywhere console."
               )
 
-         print("Checking TechPath webapp configuration...")
+          print("Checking TechPath webapp...")
 
-    webapp = api(
-         "/api/v0/user/issram/webapps/"
-         "issram.pythonanywhere.com/"
-    )
+          webapp = api(
+              "/api/v0/user/issram/webapps/"
+              "issram.pythonanywhere.com/"
+          )
 
-        print(json.dumps(webapp, indent=2))
+          print(json.dumps(webapp, indent=2))
+
+          print("Reloading TechPath...")
+
+          api(
+              "/api/v0/user/issram/webapps/"
+              "issram.pythonanywhere.com/reload/",
+              method="POST",
+              data={}
+          )
+
+          print("TechPath successfully deployed and reloaded!")
+          PY
