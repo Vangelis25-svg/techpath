@@ -25,7 +25,6 @@ jobs:
           from urllib.parse import urlencode
 
           token = os.environ["PA_TOKEN"]
-
           base = "https://www.pythonanywhere.com"
           console = "49686443"
 
@@ -88,10 +87,12 @@ jobs:
                   break
           else:
               raise RuntimeError(
-                  "Deployment did not finish. Check the PythonAnywhere console."
+                  "Deployment did not finish. Check PythonAnywhere console."
               )
-         print("Checking registered PythonAnywhere webapps...")
 
-         webapps = api("/api/v0/user/issram/webapps/")
+          print("Checking registered PythonAnywhere webapps...")
 
-         print(json.dumps(webapps, indent=2))
+          webapps = api("/api/v0/user/issram/webapps/")
+
+          print(json.dumps(webapps, indent=2))
+          PY
