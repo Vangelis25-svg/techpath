@@ -90,9 +90,11 @@ jobs:
                   "Deployment did not finish. Check PythonAnywhere console."
               )
 
-          print("Checking registered PythonAnywhere webapps...")
+         print("Checking TechPath webapp configuration...")
 
-          webapps = api("/api/v0/user/issram/webapps/")
+    webapp = api(
+         "/api/v0/user/issram/webapps/"
+         "issram.pythonanywhere.com/"
+    )
 
-          print(json.dumps(webapps, indent=2))
-          PY
+        print(json.dumps(webapp, indent=2))
