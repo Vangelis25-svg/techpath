@@ -92,13 +92,11 @@ jobs:
               )
 
           print("Reloading TechPath...")
-
           api(
-              "/api/v1/user/issram/websites/"
-              "issram.pythonanywhere.com/reload/",
-              method="POST",
-              data={}
-          )
-
+               "/api/v0/user/issram/webapps/"
+               "issram.pythonanywhere.com/reload/",
+                method="POST",
+                data={}
+         )
           print("TechPath deployment completed successfully!")
           PY
