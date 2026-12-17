@@ -90,13 +90,8 @@ jobs:
               raise RuntimeError(
                   "Deployment did not finish. Check the PythonAnywhere console."
               )
+         print("Checking registered PythonAnywhere webapps...")
 
-          print("Reloading TechPath...")
-          api(
-               "/api/v0/user/issram/webapps/"
-               "issram.pythonanywhere.com/reload/",
-                method="POST",
-                data={}
-         )
-          print("TechPath deployment completed successfully!")
-          PY
+         webapps = api("/api/v0/user/issram/webapps/")
+
+         print(json.dumps(webapps, indent=2))
