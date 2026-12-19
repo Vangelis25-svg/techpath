@@ -160,7 +160,7 @@ def home():
     due_reviews.sort(key=lambda r: -r["days_late"])
     due_reviews = due_reviews[:5]
 
-        due_soon = connection.execute(
+    due_soon = connection.execute(
         """
         SELECT assignments.title, assignments.due_date, courses.name AS course_name
         FROM assignments
