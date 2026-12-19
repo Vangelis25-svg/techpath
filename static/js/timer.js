@@ -16,7 +16,9 @@ startBtn.addEventListener("click", function () {
         skillId: skillSelect.value,
         skillName: skillSelect.options[skillSelect.selectedIndex].text,
         topic: topic,
-        startTime: Date.now()
+        startTime: Date.now(),
+        pausedAt: null,
+        pausedMs: 0
     };
 
     localStorage.setItem("techpathSession", JSON.stringify(session));
@@ -37,9 +39,15 @@ function formatTime(totalSeconds) {
            String(seconds).padStart(2, "0");
 }
 
-function startClock(session) {
+function startClock() {
     function update() {
-        const elapsed = Math.floor((Date.now() - session.startTime) / 1000);
+        const saved = localStorage.getItem("techpathSession");
+        if (!saved) {
+            return;
+        }
+        const session = JSON.parse(saved);
+        const now = session.pausedAt || Date.now();
+        const elapsed = Math.floor((now - session.startTime - (session.pausedMs || 0)) / 1000);
         clock.textContent = formatTime(elapsed);
     }
     update();
@@ -54,7 +62,9 @@ stopBtn.addEventListener("click", function () {
     }
 
     const session = JSON.parse(saved);
-    const minutes = Math.max(1, Math.round((Date.now() - session.startTime) / 60000));
+    const endMoment = session.pausedAt || Date.now();
+    const activeMs = endMoment - session.startTime - (session.pausedMs || 0);
+    const minutes = Math.max(1, Math.round(activeMs / 60000));
 
     document.getElementById("form-skill").value = session.skillId;
     document.getElementById("form-topic").value = session.topic;
@@ -66,6 +76,9 @@ stopBtn.addEventListener("click", function () {
 const savedSession = localStorage.getItem("techpathSession");
 
 if (savedSession) {
+        if (session.pausedAt) {
+        document.getElementById("pause-btn").textContent = "Resume";
+    }
     const session = JSON.parse(savedSession);
     runningLabel.textContent = session.skillName + ": " + session.topic;
     setup.hidden = true;
@@ -78,3 +91,23 @@ const chosenSkill = params.get("skill");
 if (chosenSkill) {
     document.getElementById("skill").value = chosenSkill;
 }
+const pauseBtn = document.getElementById("pause-btn");
+
+pauseBtn.addEventListener("click", function () {
+    const saved = localStorage.getItem("techpathSession");
+    if (!saved) {
+        return;
+    }
+    const session = JSON.parse(saved);
+
+    if (session.pausedAt) {
+        session.pausedMs = (session.pausedMs || 0) + (Date.now() - session.pausedAt);
+        session.pausedAt = null;
+        pauseBtn.textContent = "Pause";
+    } else {
+        session.pausedAt = Date.now();
+        pauseBtn.textContent = "Resume";
+    }
+
+    localStorage.setItem("techpathSession", JSON.stringify(session));
+});
