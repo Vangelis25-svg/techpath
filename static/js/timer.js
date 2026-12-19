@@ -49,6 +49,7 @@ function startClock() {
         const now = session.pausedAt || Date.now();
         const elapsed = Math.floor((now - session.startTime - (session.pausedMs || 0)) / 1000);
         clock.textContent = formatTime(elapsed);
+        document.getElementById("break-note").hidden = elapsed < 1500 || Boolean(session.pausedAt);
     }
     update();
     setInterval(update, 1000);
@@ -69,6 +70,7 @@ stopBtn.addEventListener("click", function () {
     document.getElementById("form-skill").value = session.skillId;
     document.getElementById("form-topic").value = session.topic;
     document.getElementById("form-minutes").value = minutes;
+    document.getElementById("form-notes").value = document.getElementById("session-notes").value;
 
     localStorage.removeItem("techpathSession");
     document.getElementById("save-form").submit();

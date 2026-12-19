@@ -160,6 +160,33 @@ def home():
     due_reviews.sort(key=lambda r: -r["days_late"])
     due_reviews = due_reviews[:5]
 
+        due_soon = connection.execute(
+        """
+        SELECT assignments.title, assignments.due_date, courses.name AS course_name
+        FROM assignments
+        JOIN courses ON assignments.course_id = courses.id
+        WHERE assignments.status != 'Submitted'
+          AND assignments.due_date IS NOT NULL
+          AND assignments.due_date <= ?
+        ORDER BY assignments.due_date ASC
+        LIMIT 5
+        """,
+        ((today + timedelta(days=7)).isoformat(),),
+    ).fetchall()
+
+    scholarship_soon = connection.execute(
+        """
+        SELECT name, deadline, deadline_verified
+        FROM scholarships
+        WHERE deadline IS NOT NULL
+          AND status NOT IN ('Submitted', 'Closed')
+          AND deadline >= ? AND deadline <= ?
+        ORDER BY deadline ASC
+        LIMIT 5
+        """,
+        (today.isoformat(), (today + timedelta(days=14)).isoformat()),
+    ).fetchall()
+
     connection.close()
     return render_template(
         "home.html",
@@ -179,6 +206,8 @@ def home():
         goal_percent=goal_percent,
         studied_today=studied_today,
         due_reviews=due_reviews,
+        due_soon=due_soon,
+        scholarship_soon=scholarship_soon,
     )
    
 @app.route("/log", methods=["GET", "POST"])
