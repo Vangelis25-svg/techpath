@@ -40,3 +40,34 @@ CREATE TABLE IF NOT EXISTS scholarships (
     link TEXT,
     notes TEXT
 );
+CREATE TABLE IF NOT EXISTS courses (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT,
+    name TEXT NOT NULL,
+    lecturer TEXT,
+    notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS assignments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    course_id INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    due_date TEXT,
+    status TEXT NOT NULL DEFAULT 'Not started',
+    notes TEXT,
+    FOREIGN KEY (course_id) REFERENCES courses (id)
+);
+CREATE TABLE IF NOT EXISTS projects (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'Idea',
+    link TEXT,
+    notes TEXT
+);
+CREATE TABLE IF NOT EXISTS goals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    target_date TEXT,
+    done INTEGER NOT NULL DEFAULT 0,
+    notes TEXT
+);

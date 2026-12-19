@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Projects - TechPath{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Projects</h1>
+
+  {% if items %}
+  <ul class="history">
+    {% for p in items %}
+    <li>
+      <strong>{{ p["name"] }}</strong>
+      <span class="meta">{{ p["status"] }}</span>
+      {% if p["link"] %}<p class="notes"><a href="{{ p['link'] }}" target="_blank" rel="noopener">Open project</a></p>{% endif %}
+      {% if p["notes"] %}<p class="notes">{{ p["notes"] }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No projects yet. Add your first one below.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Add a project</h2>
+  <form method="post">
+    <label for="name">Name</label>
+    <input type="text" name="name" id="name" required>
+
+    <label for="status">Status</label>
+    <select name="status" id="status">
+      <option>Idea</option>
+      <option>Building</option>
+      <option>Done</option>
+      <option>Paused</option>
+    </select>
+
+    <label for="link">Link (GitHub or live site)</label>
+    <input type="url" name="link" id="link">
+
+    <label for="notes">Notes</label>
+    <textarea name="notes" id="notes" rows="3"></textarea>
+
+    <button type="submit">Save project</button>
+  </form>
+</section>
+{% endblock %}

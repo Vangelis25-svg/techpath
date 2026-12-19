@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Goals - TechPath{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Goals</h1>
+
+  {% if items %}
+  <p>{{ done_count }} of {{ items|length }} goals done</p>
+  <progress value="{{ done_count }}" max="{{ items|length }}"></progress>
+
+  <ul class="history">
+    {% for g in items %}
+    <li>
+      <strong>{% if g["done"] %}✅ {% endif %}{{ g["title"] }}</strong>
+      {% if g["target_date"] %}<span class="meta">Target: {{ g["target_date"] }}</span>{% endif %}
+      {% if g["notes"] %}<p class="notes">{{ g["notes"] }}</p>{% endif %}
+      <form method="post" action="{{ url_for('toggle_goal', goal_id=g['id']) }}">
+        <button type="submit">{% if g["done"] %}Undo{% else %}Mark done{% endif %}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No goals yet. Add your first one below.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Add a goal</h2>
+  <form method="post">
+    <label for="title">Goal</label>
+    <input type="text" name="title" id="title" required>
+
+    <label for="target_date">Target date</label>
+    <input type="date" name="target_date" id="target_date">
+
+    <label for="notes">Notes</label>
+    <textarea name="notes" id="notes" rows="3"></textarea>
+
+    <button type="submit">Save goal</button>
+  </form>
+</section>
+{% endblock %}

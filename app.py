@@ -412,5 +412,173 @@ def scholarships():
     connection.close()
     return render_template("scholarships.html", items=items)
 
+@app.route("/academics", methods=["GET", "POST"])
+def academics():
+    connection = get_db_connection()
+
+    if request.method == "POST":
+        if request.form["form_type"] == "course":
+            connection.execute(
+                "INSERT INTO courses (code, name, lecturer, notes) VALUES (?, ?, ?, ?)",
+                (
+                    request.form["code"],
+                    request.form["name"],
+                    request.form["lecturer"],
+                    request.form["notes"],
+                ),
+            )
+        elif request.form["form_type"] == "assignment":
+            connection.execute(
+                "INSERT INTO assignments (course_id, title, due_date, status, notes) VALUES (?, ?, ?, ?, ?)",
+                (
+                    request.form["course_id"],
+                    request.form["title"],
+                    request.form["due_date"] or None,
+                    request.form["status"],
+                    request.form["notes"],
+                ),
+            )   
+        connection.commit()
+        connection.close()
+        return redirect(url_for("academics"))
+
+    courses = connection.execute(
+        "SELECT * FROM courses ORDER BY name"
+    ).fetchall()
+    assignments = connection.execute(
+        """
+        SELECT assignments.*, courses.name AS course_name
+        FROM assignments
+        JOIN courses ON assignments.course_id = courses.id
+        ORDER BY assignments.due_date IS NULL, assignments.due_date ASC
+        """
+    ).fetchall()
+    connection.close()
+    return render_template("academics.html", courses=courses, assignments=assignments)
+
+@app.route("/projects", methods=["GET", "POST"])
+def projects():
+    connection = get_db_connection()
+
+    if request.method == "POST":
+        connection.execute(
+            "INSERT INTO projects (name, status, link, notes) VALUES (?, ?, ?, ?)",
+            (
+                request.form["name"],
+                request.form["status"],
+                request.form["link"],
+                request.form["notes"],
+            ),
+        )
+        connection.commit()
+        connection.close()
+        return redirect(url_for("projects"))
+
+    items = connection.execute(
+        "SELECT * FROM projects ORDER BY id DESC"
+    ).fetchall()
+    connection.close()
+    return render_template("projects.html", items=items)
+@app.route("/goals", methods=["GET", "POST"])
+def goals():
+    connection = get_db_connection()
+
+    if request.method == "POST":
+        connection.execute(
+            "INSERT INTO goals (title, target_date, notes) VALUES (?, ?, ?)",
+            (
+                request.form["title"],
+                request.form["target_date"] or None,
+                request.form["notes"],
+            ),
+        )
+        connection.commit()
+        connection.close()
+        return redirect(url_for("goals"))
+
+    items = connection.execute(
+        "SELECT * FROM goals ORDER BY done ASC, target_date IS NULL, target_date ASC, id DESC"
+    ).fetchall()
+    connection.close()
+    done_count = sum(1 for g in items if g["done"])
+    return render_template("goals.html", items=items, done_count=done_count)
+
+
+@app.route("/goals/<int:goal_id>/toggle", methods=["POST"])
+def toggle_goal(goal_id):
+    connection = get_db_connection()
+    connection.execute("UPDATE goals SET done = 1 - done WHERE id = ?", (goal_id,))
+    connection.commit()
+    connection.close()
+    return redirect(url_for("goals"))
+
+@app.route("/report")
+def report():
+    connection = get_db_connection()
+    today = date.today()
+    week_start = today - timedelta(days=today.weekday())
+    week_end = week_start + timedelta(days=6)
+    start, end = week_start.isoformat(), week_end.isoformat()
+
+    totals = connection.execute(
+        """
+        SELECT COUNT(*) AS sessions,
+               COALESCE(SUM(minutes), 0) AS minutes,
+               COUNT(DISTINCT session_date) AS days
+        FROM learning_sessions
+        WHERE session_date >= ? AND session_date <= ?
+        """,
+        (start, end),
+    ).fetchone()
+
+    by_skill = connection.execute(
+        """
+        SELECT skills.name AS name,
+               COALESCE(SUM(learning_sessions.minutes), 0) AS minutes
+        FROM skills
+        LEFT JOIN learning_sessions
+               ON learning_sessions.skill_id = skills.id
+              AND learning_sessions.session_date >= ?
+              AND learning_sessions.session_date <= ?
+        GROUP BY skills.id
+        ORDER BY minutes DESC
+        """,
+        (start, end),
+    ).fetchall()
+
+    best_typing = connection.execute(
+        "SELECT MAX(wpm) AS best FROM typing_sessions WHERE session_date >= ? AND session_date <= ?",
+        (start, end),
+    ).fetchone()
+
+    due_soon = connection.execute(
+        """
+        SELECT assignments.title, assignments.due_date, courses.name AS course_name
+        FROM assignments
+        JOIN courses ON assignments.course_id = courses.id
+        WHERE assignments.status != 'Submitted'
+          AND assignments.due_date IS NOT NULL
+          AND assignments.due_date >= ? AND assignments.due_date <= ?
+        ORDER BY assignments.due_date ASC
+        """,
+        (today.isoformat(), (today + timedelta(days=7)).isoformat()),
+    ).fetchall()
+
+    goal_counts = connection.execute(
+        "SELECT COUNT(*) AS total, COALESCE(SUM(done), 0) AS done FROM goals"
+    ).fetchone()
+    connection.close()
+
+    return render_template(
+        "report.html",
+        week_start=start,
+        week_end=end,
+        totals=totals,
+        by_skill=by_skill,
+        best_typing=best_typing,
+        due_soon=due_soon,
+        goal_counts=goal_counts,
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)

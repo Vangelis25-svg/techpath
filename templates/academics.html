@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Academics - TechPath{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Academics</h1>
+
+  {% if courses %}
+  <ul class="history">
+    {% for c in courses %}
+    <li>
+      <strong>{{ c["name"] }}</strong>
+      {% if c["code"] %}({{ c["code"] }}){% endif %}
+      {% if c["lecturer"] %}<span class="meta">{{ c["lecturer"] }}</span>{% endif %}
+      {% if c["notes"] %}<p class="notes">{{ c["notes"] }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No courses yet. Add your first one below.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Assignments</h2>
+  {% if assignments %}
+  <ul class="history">
+    {% for a in assignments %}
+    <li>
+      <strong>{{ a["title"] }}</strong>
+      <span class="meta">{{ a["course_name"] }} · {{ a["status"] }}</span>
+      <p class="notes">
+        {% if a["due_date"] %}Due: {{ a["due_date"] }}{% else %}No due date{% endif %}
+      </p>
+      {% if a["notes"] %}<p class="notes">{{ a["notes"] }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No assignments yet.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Add an assignment</h2>
+  <form method="post">
+    <input type="hidden" name="form_type" value="course">
+
+    <label for="code">Course code</label>
+    <input type="text" name="code" id="code">
+
+    <label for="name">Course name</label>
+    <input type="text" name="name" id="name" required>
+
+    <label for="lecturer">Lecturer</label>
+    <input type="text" name="lecturer" id="lecturer">
+
+    <label for="notes">Notes</label>
+    <textarea name="notes" id="notes" rows="3"></textarea>
+
+    <button type="submit">Save course</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Add an assignment</h2>
+  {% if courses %}
+  <form method="post">
+    <input type="hidden" name="form_type" value="assignment">
+
+    <label for="course_id">Course</label>
+    <select name="course_id" id="course_id" required>
+      {% for c in courses %}
+      <option value="{{ c['id'] }}">{{ c["name"] }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="title">Title</label>
+    <input type="text" name="title" id="title" required>
+
+    <label for="due_date">Due date</label>
+    <input type="date" name="due_date" id="due_date">
+
+    <label for="a_status">Status</label>
+    <select name="status" id="a_status">
+      <option>Not started</option>
+      <option>In progress</option>
+      <option>Submitted</option>
+    </select>
+
+    <label for="a_notes">Notes</label>
+    <textarea name="notes" id="a_notes" rows="3"></textarea>
+
+    <button type="submit">Save assignment</button>
+  </form>
+  {% else %}
+  <p>Add a course first.</p>
+  {% endif %}
+</section>
+
+{% endblock %}
