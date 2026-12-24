@@ -24,6 +24,11 @@ if (clock) {
     }
     update();
     setInterval(update, 1000);
+    document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+            location.reload();
+        }
+    });  
 
     // Keep typed notes when Pause or Resume reloads the page.
     notes.value = localStorage.getItem("techpathNotes") || "";
