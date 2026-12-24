@@ -13,6 +13,11 @@ with open("schema.sql") as file:
 for skill in skills:
     connection.execute("INSERT OR IGNORE INTO skills (name) VALUES (?)", (skill,))
 
+columns = [row[1] for row in connection.execute("PRAGMA table_info(learning_sessions)")]
+
+for name, kind in [("objective", "TEXT"), ("started_at", "INTEGER"), ("ended_at", "INTEGER")]:
+    if name not in columns:
+        connection.execute(f"ALTER TABLE learning_sessions ADD COLUMN {name} {kind}")
 connection.commit()
 connection.close()
 

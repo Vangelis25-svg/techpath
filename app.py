@@ -1,3 +1,4 @@
+from multiprocessing.dummy import connection
 import time
 from datetime import date, timedelta
 import os
@@ -299,9 +300,22 @@ def stop_timer():
     minutes = max(1, round(elapsed / 60))
 
     connection.execute(
-        "INSERT INTO learning_sessions (skill_id, topic, minutes, notes) VALUES (?, ?, ?, ?)",
-        (active["skill_id"], active["topic"], minutes, request.form.get("notes", "")),
+        """
+        INSERT INTO learning_sessions
+            (skill_id, topic, minutes, notes, objective, started_at, ended_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            active["skill_id"],
+            active["topic"],
+            minutes,
+            request.form.get("notes", ""),
+            active["objective"],
+            active["started_at"],
+            end,
+        ),
     )
+    
     connection.execute("DELETE FROM active_session")
     connection.commit()
     connection.close()
