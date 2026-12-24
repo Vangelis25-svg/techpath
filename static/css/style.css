@@ -626,3 +626,71 @@ main {
     display: inline-block;
     margin-right: 0.5rem;
 }
+#mini-timer {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding: 0.7rem 1rem;
+    background: var(--panel);
+    border: 1px solid var(--cyan);
+    border-radius: 18px;
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.3);
+}
+
+#mini-timer a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-right: auto;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+#mini-timer a::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+    animation: mini-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes mini-pulse {
+    50% { opacity: 0.3; }
+}
+
+#mini-clock {
+    font-family: "Orbitron", sans-serif;
+    font-size: 1.3rem;
+    color: var(--cyan);
+}
+
+#mini-timer form {
+    margin: 0;
+}
+
+#mini-timer button {
+    width: auto;
+    margin: 0;
+    padding: 0.45rem 1.1rem;
+    border-radius: 999px;
+}
+
+#mini-stop button {
+    background: linear-gradient(90deg, var(--purple), var(--pink));
+    color: #fff;
+}
+
+@media (max-width: 600px) {
+    #mini-timer a {
+        flex-basis: 100%;
+    }
+}
