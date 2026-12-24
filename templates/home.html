@@ -73,19 +73,17 @@
   <p class="suggest-label">Reminder</p>
   <p class="suggest-note">You haven't logged a session today. Even 10 minutes keeps your week moving.</p>
 </section>
-{% if due_soon or scholarship_soon %}
+{% endif %}
+
+{% if scholarship_soon %}
 <section class="card">
   <h2>Due soon</h2>
   <ul class="history">
-    {% for a in due_soon %}
-    <li><strong>{{ a["title"] }}</strong> <span class="meta">{{ a["course_name"] }} · {{ a["due_date"] }}</span></li>
-    {% endfor %}
     {% for s in scholarship_soon %}
     <li><strong>{{ s["name"] }}</strong> <span class="meta">Scholarship · {{ s["deadline"] }}{% if not s["deadline_verified"] %} (NOT verified){% endif %}</span></li>
     {% endfor %}
   </ul>
 </section>
-{% endif %}
 {% endif %}
 <section class="card goal-card">
   <p class="suggest-label">Weekly goal</p>
