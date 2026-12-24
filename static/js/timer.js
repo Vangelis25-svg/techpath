@@ -78,10 +78,10 @@ stopBtn.addEventListener("click", function () {
 const savedSession = localStorage.getItem("techpathSession");
 
 if (savedSession) {
-        if (session.pausedAt) {
+    const session = JSON.parse(savedSession);
+    if (session.pausedAt) {
         document.getElementById("pause-btn").textContent = "Resume";
     }
-    const session = JSON.parse(savedSession);
     runningLabel.textContent = session.skillName + ": " + session.topic;
     setup.hidden = true;
     running.hidden = false;
