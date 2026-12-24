@@ -107,6 +107,20 @@ def home():
         (week_start.isoformat(),),
     ).fetchall()
     suggestion = weekly_minutes[0] if weekly_minutes else None
+    mission = None
+    if suggestion:
+        last = connection.execute(
+            "SELECT topic FROM learning_sessions WHERE skill_id = ? ORDER BY id DESC LIMIT 1",
+            (suggestion["id"],),
+        ).fetchone()
+        topic = last["topic"] if last else suggestion["name"] + " basics"
+        mission = {
+            "skill_id": suggestion["id"],
+            "skill": suggestion["name"],
+            "topic": topic,
+            "objective": "Recall what you know, then practise one new thing",
+            "minutes": 25,
+        }
     best_typing = connection.execute(
         "SELECT MAX(wpm) AS best FROM typing_sessions"
     ).fetchone()
@@ -202,6 +216,7 @@ def home():
         chart_values=chart_values,
         level=level,
         suggestion=suggestion,
+        mission=mission,
         best_typing=best_typing,
         weekly_goal=weekly_goal,
         weekly_total=weekly_total,

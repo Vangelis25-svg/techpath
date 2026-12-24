@@ -104,18 +104,14 @@
     <input type="number" name="goal" id="goal" min="1" value="{{ weekly_goal }}" required>
     <button type="submit">Save goal</button>
   </form>
-{% if suggestion %}
+{% if mission %}
 <section class="card suggest-card">
-  <p class="suggest-label">Suggested next step</p>
-  <h2 class="suggest-title">{{ suggestion["name"] }}</h2>
-  <p class="suggest-note">
-    {% if suggestion["minutes"] == 0 %}
-      You haven't studied this yet this week. A quick 10 minutes is a great start.
-    {% else %}
-      Only {{ suggestion["minutes"] }} min this week, the lowest of your skills.
-    {% endif %}
-  </p>
-  <a class="suggest-btn" href="{{ url_for('timer', skill=suggestion['id']) }}">Start now</a>
+  <p class="suggest-label">Today's mission</p>
+  <h2 class="suggest-title">{{ mission["skill"] }}</h2>
+  <p class="suggest-note"><strong>Lesson:</strong> {{ mission["topic"] }}</p>
+  <p class="suggest-note"><strong>Objective:</strong> {{ mission["objective"] }}</p>
+  <p class="suggest-note">About {{ mission["minutes"] }} minutes</p>
+  <a class="suggest-btn" href="{{ url_for('timer', skill=mission['skill_id'], topic=mission['topic'], objective=mission['objective']) }}">Start learning</a>
 </section>
 {% endif %}
 <section class="card typing-tile">

@@ -18,11 +18,11 @@
         </p>
         <p>
             <label for="topic">Lesson or topic</label><br>
-            <input type="text" id="topic" name="topic" required placeholder="What will you study?">
+            <input type="text" id="topic" name="topic" required placeholder="What will you study?" value="{{ request.args.get('topic', '') }}">
         </p>
         <p>
             <label for="objective">Objective (optional)</label><br>
-            <input type="text" id="objective" name="objective">
+            <input type="text" id="objective" name="objective" value="{{ request.args.get('objective', '') }}">
         </p>
         <button type="submit">Start session</button>
     </form>
