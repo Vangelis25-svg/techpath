@@ -694,3 +694,22 @@ main {
         flex-basis: 100%;
     }
 }
+
+@media (max-width: 900px) {
+    .sidebar {
+        justify-content: flex-start;
+        padding-bottom: calc(0.8rem + env(safe-area-inset-bottom));
+    }
+
+    .sidebar a,
+    .sidebar button {
+        flex-shrink: 0;
+        min-width: 48px;
+        min-height: 48px;
+        justify-content: center;
+    }
+
+    body {
+        padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    }
+}

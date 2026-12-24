@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>{% block title %}TechPath{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -48,6 +48,27 @@
       <button id="theme-toggle" type="button">Theme</button>
       {% if session.get("logged_in") %}<a href="{{ url_for('logout') }}"><span class="icon">🚪</span><span class="label">Logout</span></a>{% endif %}
     </aside>
+        {% if running and request.endpoint != 'timer' %}
+    <div id="mini-timer">
+      <a href="{{ url_for('timer') }}">{{ running["skill_name"] }}: {{ running["topic"] }}</a>
+      <span id="mini-clock" data-elapsed="{{ running_elapsed }}" data-paused="{{ 1 if running['paused_at'] else 0 }}"></span>
+
+      {% if running["paused_at"] %}
+      <form method="post" action="{{ url_for('resume_timer') }}">
+        <button type="submit">Resume</button>
+      </form>
+      {% else %}
+      <form method="post" action="{{ url_for('pause_timer') }}">
+        <button type="submit">Pause</button>
+      </form>
+      {% endif %}
+
+      <form id="mini-stop" method="post" action="{{ url_for('stop_timer') }}">
+        <input type="hidden" name="notes" id="mini-notes">
+        <button type="submit">Stop</button>
+      </form>
+    </div>
+    {% endif %}
     <main>{% block content %}{% endblock %}</main>
     <script src="{{ url_for('static', filename='js/tilt.js') }}"></script>
     <script src="{{ url_for('static', filename='js/glow.js') }}"></script>
