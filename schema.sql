@@ -71,3 +71,14 @@ CREATE TABLE IF NOT EXISTS goals (
     done INTEGER NOT NULL DEFAULT 0,
     notes TEXT
 );
+
+CREATE TABLE IF NOT EXISTS active_session (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    skill_id INTEGER NOT NULL,
+    topic TEXT NOT NULL,
+    objective TEXT,
+    started_at INTEGER NOT NULL,
+    paused_at INTEGER,
+    paused_seconds INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (skill_id) REFERENCES skills (id)
+);

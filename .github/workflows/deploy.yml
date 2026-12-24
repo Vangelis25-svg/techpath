@@ -64,6 +64,7 @@ jobs:
               "git pull --ff-only origin main && "
               "/home/issram/.virtualenvs/techpath-env/bin/pip "
               "install -r requirements.txt && "
+              "/home/issram/.virtualenvs/techpath-env/bin/python init_db.py && "
               f"printf '\\n%s\\n' '{marker}'"
           )
 
