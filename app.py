@@ -315,7 +315,7 @@ def stop_timer():
             end,
         ),
     )
-    
+
     connection.execute("DELETE FROM active_session")
     connection.commit()
     connection.close()
@@ -360,6 +360,27 @@ def history():
     ).fetchall()
     connection.close()
     return render_template("history.html", sessions=sessions)
+@app.context_processor
+def inject_running_timer():
+    if PASSWORD_HASH and not session.get("logged_in"):
+        return {}
+
+    connection = get_db_connection()
+    running = connection.execute(
+        """
+        SELECT active_session.*, skills.name AS skill_name
+        FROM active_session
+        JOIN skills ON active_session.skill_id = skills.id
+        """
+    ).fetchone()
+    connection.close()
+
+    running_elapsed = 0
+    if running:
+        end = running["paused_at"] or int(time.time())
+        running_elapsed = end - running["started_at"] - running["paused_seconds"]
+
+    return {"running": running, "running_elapsed": running_elapsed}
 @app.route("/delete/<int:session_id>", methods=["POST"])
 def delete_session(session_id):
     connection = get_db_connection()
@@ -647,23 +668,37 @@ def toggle_goal(goal_id):
     return redirect(url_for("goals"))
 
 @app.route("/report")
+@app.route("/report")
 def report():
     connection = get_db_connection()
     today = date.today()
     week_start = today - timedelta(days=today.weekday())
-    week_end = week_start + timedelta(days=6)
-    start, end = week_start.isoformat(), week_end.isoformat()
 
-    totals = connection.execute(
-        """
-        SELECT COUNT(*) AS sessions,
-               COALESCE(SUM(minutes), 0) AS minutes,
-               COUNT(DISTINCT session_date) AS days
-        FROM learning_sessions
-        WHERE session_date >= ? AND session_date <= ?
-        """,
-        (start, end),
-    ).fetchone()
+    # The last 4 weeks, oldest first. The final one is this week.
+    weeks = []
+    for weeks_ago in (3, 2, 1, 0):
+        start = week_start - timedelta(weeks=weeks_ago)
+        end = start + timedelta(days=6)
+        row = connection.execute(
+            """
+            SELECT COUNT(*) AS sessions,
+                   COALESCE(SUM(minutes), 0) AS minutes,
+                   COUNT(DISTINCT session_date) AS days
+            FROM learning_sessions
+            WHERE session_date BETWEEN ? AND ?
+            """,
+            (start.isoformat(), end.isoformat()),
+        ).fetchone()
+        weeks.append({
+            "start": start.isoformat(),
+            "end": end.isoformat(),
+            "sessions": row["sessions"],
+            "minutes": row["minutes"],
+            "days": row["days"],
+        })
+
+    totals = weeks[-1]
+    difference = totals["minutes"] - weeks[-2]["minutes"]
 
     by_skill = connection.execute(
         """
@@ -672,47 +707,42 @@ def report():
         FROM skills
         LEFT JOIN learning_sessions
                ON learning_sessions.skill_id = skills.id
-              AND learning_sessions.session_date >= ?
-              AND learning_sessions.session_date <= ?
+              AND learning_sessions.session_date BETWEEN ? AND ?
         GROUP BY skills.id
         ORDER BY minutes DESC
         """,
-        (start, end),
+        (totals["start"], totals["end"]),
     ).fetchall()
 
     best_typing = connection.execute(
-        "SELECT MAX(wpm) AS best FROM typing_sessions WHERE session_date >= ? AND session_date <= ?",
-        (start, end),
+        "SELECT MAX(wpm) AS best FROM typing_sessions WHERE session_date BETWEEN ? AND ?",
+        (totals["start"], totals["end"]),
     ).fetchone()
-
-    due_soon = connection.execute(
-        """
-        SELECT assignments.title, assignments.due_date, courses.name AS course_name
-        FROM assignments
-        JOIN courses ON assignments.course_id = courses.id
-        WHERE assignments.status != 'Submitted'
-          AND assignments.due_date IS NOT NULL
-          AND assignments.due_date >= ? AND assignments.due_date <= ?
-        ORDER BY assignments.due_date ASC
-        """,
-        (today.isoformat(), (today + timedelta(days=7)).isoformat()),
-    ).fetchall()
 
     goal_counts = connection.execute(
         "SELECT COUNT(*) AS total, COALESCE(SUM(done), 0) AS done FROM goals"
     ).fetchone()
     connection.close()
 
+    top_skill = None
+    advice = "No sessions yet this week. Start with 10 minutes."
+    if totals["minutes"] > 0:
+        top_skill = by_skill[0]["name"]
+        share = round(by_skill[0]["minutes"] / totals["minutes"] * 100)
+        advice = f"You spent {share}% of your study time on {top_skill} this week."
+        if share >= 60:
+            advice += f" Consider giving some time to {by_skill[-1]['name']}."
+
     return render_template(
         "report.html",
-        week_start=start,
-        week_end=end,
+        weeks=weeks,
         totals=totals,
+        difference=difference,
         by_skill=by_skill,
+        top_skill=top_skill,
+        advice=advice,
         best_typing=best_typing,
-        due_soon=due_soon,
         goal_counts=goal_counts,
     )
-
 if __name__ == "__main__":
     app.run(debug=True)

@@ -5,13 +5,26 @@
 {% block content %}
 <section class="card">
   <h1>Weekly report</h1>
-  <p class="suggest-note">{{ week_start }} to {{ week_end }}</p>
+  <p class="suggest-note">{{ totals["start"] }} to {{ totals["end"] }}</p>
   <ul class="history">
     <li><strong>{{ totals["minutes"] }}</strong> minutes studied</li>
-    <li><strong>{{ totals["sessions"] }}</strong> sessions on <strong>{{ totals["days"] }}</strong> different days</li>
+    <li><strong>{{ totals["sessions"] }}</strong> sessions on <strong>{{ totals["days"] }}</strong> of 7 days</li>
+    <li>Most studied: <strong>{{ top_skill or "nothing yet" }}</strong></li>
+    <li>Compared with last week: <strong>{% if difference > 0 %}+{% endif %}{{ difference }} min</strong></li>
     <li>Best typing speed: <strong>{% if best_typing["best"] %}{{ best_typing["best"] }} WPM{% else %}no test this week{% endif %}</strong></li>
-    <li>Goals: <strong>{{ goal_counts["done"] }}</strong> of <strong>{{ goal_counts["total"] }}</strong> done</li>
+    <li>
+      {% if goal_counts["total"] %}
+      Goals: <strong>{{ goal_counts["done"] }}</strong> of <strong>{{ goal_counts["total"] }}</strong> done
+      {% else %}
+      No goals yet. <a href="{{ url_for('goals') }}">Add one</a>
+      {% endif %}
+    </li>
   </ul>
+</section>
+
+<section class="card">
+  <h2>Recommendation</h2>
+  <p>{{ advice }}</p>
 </section>
 
 <section class="card">
@@ -24,18 +37,11 @@
 </section>
 
 <section class="card">
-  <h2>Due in the next 7 days</h2>
-  {% if due_soon %}
+  <h2>Last 4 weeks</h2>
   <ul class="history">
-    {% for a in due_soon %}
-    <li>
-      <strong>{{ a["title"] }}</strong>
-      <span class="meta">{{ a["course_name"] }} · {{ a["due_date"] }}</span>
-    </li>
+    {% for w in weeks %}
+    <li>Week of {{ w["start"] }} <span class="meta">{{ w["minutes"] }} min · {{ w["days"] }} day(s)</span></li>
     {% endfor %}
   </ul>
-  {% else %}
-  <p>Nothing due this week.</p>
-  {% endif %}
 </section>
 {% endblock %}
