@@ -6,37 +6,49 @@
 <div class="card">
     <h1>Session timer</h1>
 
-    <div id="setup">
+    {% if not active %}
+    <form id="setup" method="post" action="{{ url_for('start_timer') }}">
         <p>
             <label for="skill">Skill</label><br>
-            <select id="skill">
+            <select id="skill" name="skill_id">
                 {% for skill in skills %}
-                <option value="{{ skill['id'] }}">{{ skill["name"] }}</option>
+                <option value="{{ skill['id'] }}" {% if request.args.get('skill') == skill['id']|string %}selected{% endif %}>{{ skill["name"] }}</option>
                 {% endfor %}
             </select>
         </p>
         <p>
-            <label for="topic">Topic</label><br>
-            <input type="text" id="topic" placeholder="What will you study?">
+            <label for="topic">Lesson or topic</label><br>
+            <input type="text" id="topic" name="topic" required placeholder="What will you study?">
         </p>
-        <button type="button" id="start-btn">Start session</button>
-    </div>
-
-    <div id="running" hidden>
-        <p id="running-label"></p>
-        <div id="clock">00:00:00</div>
+        <p>
+            <label for="objective">Objective (optional)</label><br>
+            <input type="text" id="objective" name="objective">
+        </p>
+        <button type="submit">Start session</button>
+    </form>
+    {% else %}
+    <div id="running">
+        <p>{{ active["skill_name"] }}: {{ active["topic"] }}</p>
+        {% if active["objective"] %}<p>Goal: {{ active["objective"] }}</p>{% endif %}
+        <div id="clock" data-elapsed="{{ elapsed }}" data-paused="{{ 1 if active['paused_at'] else 0 }}">00:00:00</div>
         <p id="break-note" hidden>25 minutes done. Take a 5-minute break, then come back.</p>
-        <textarea id="session-notes" rows="3" placeholder="Notes (optional)"></textarea>
-        <button type="button" id="pause-btn">Pause</button>
-        <button type="button" id="stop-btn">Stop and save</button>
-    </div>
+        <textarea id="session-notes" name="notes" form="stop-form" rows="3" placeholder="Notes (optional)"></textarea>
 
-    <form id="save-form" method="post" action="{{ url_for('log_session') }}">
-        <input type="hidden" name="skill_id" id="form-skill">
-        <input type="hidden" name="topic" id="form-topic">
-        <input type="hidden" name="minutes" id="form-minutes">
-        <input type="hidden" name="notes" id="form-notes" value="">
+        {% if active["paused_at"] %}
+        <form method="post" action="{{ url_for('resume_timer') }}">
+            <button type="submit">Resume</button>
         </form>
+        {% else %}
+        <form method="post" action="{{ url_for('pause_timer') }}">
+            <button type="submit">Pause</button>
+        </form>
+        {% endif %}
+
+        <form id="stop-form" method="post" action="{{ url_for('stop_timer') }}">
+            <button type="submit">Stop and save</button>
+        </form>
+    </div>
+    {% endif %}
 </div>
 <script src="{{ url_for('static', filename='js/timer.js') }}"></script>
 {% endblock %}

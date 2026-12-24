@@ -1,3 +1,4 @@
+import time
 from datetime import date, timedelta
 import os
 import sqlite3
@@ -233,12 +234,102 @@ def log_session():
     
     connection.close()
     return render_template("log.html", skills=skills)
+
 @app.route("/timer")
 def timer():
     connection = get_db_connection()
     skills = connection.execute("SELECT * FROM skills").fetchall()
+    active = connection.execute(
+        """
+        SELECT active_session.*, skills.name AS skill_name
+        FROM active_session
+        JOIN skills ON active_session.skill_id = skills.id
+        """
+    ).fetchone()
     connection.close()
-    return render_template("timer.html", skills=skills)
+
+    elapsed = 0
+    if active:
+        end = active["paused_at"] or int(time.time())
+        elapsed = end - active["started_at"] - active["paused_seconds"]
+
+    return render_template(
+        "timer.html", skills=skills, active=active, elapsed=elapsed
+    )
+@app.route("/timer/pause", methods=["POST"])
+def pause_timer():
+    connection = get_db_connection()
+    connection.execute(
+        "UPDATE active_session SET paused_at = ? WHERE paused_at IS NULL",
+        (int(time.time()),),
+    )
+    connection.commit()
+    connection.close()
+    return redirect(url_for("timer"))
+
+
+@app.route("/timer/resume", methods=["POST"])
+def resume_timer():
+    connection = get_db_connection()
+    connection.execute(
+        """
+        UPDATE active_session
+        SET paused_seconds = paused_seconds + (? - paused_at),
+            paused_at = NULL
+        WHERE paused_at IS NOT NULL
+        """,
+        (int(time.time()),),
+    )
+    connection.commit()
+    connection.close()
+
+    return redirect(url_for("timer"))
+@app.route("/timer/stop", methods=["POST"])
+def stop_timer():
+    connection = get_db_connection()
+    connection.execute("BEGIN IMMEDIATE")
+    active = connection.execute("SELECT * FROM active_session").fetchone()
+
+    if active is None:
+        connection.close()
+        return redirect(url_for("timer"))
+
+    end = active["paused_at"] or int(time.time())
+    elapsed = end - active["started_at"] - active["paused_seconds"]
+    minutes = max(1, round(elapsed / 60))
+
+    connection.execute(
+        "INSERT INTO learning_sessions (skill_id, topic, minutes, notes) VALUES (?, ?, ?, ?)",
+        (active["skill_id"], active["topic"], minutes, request.form.get("notes", "")),
+    )
+    connection.execute("DELETE FROM active_session")
+    connection.commit()
+    connection.close()
+    return redirect(url_for("home", saved=1, xp=minutes))
+
+@app.route("/timer/start", methods=["POST"])
+def start_timer():
+    topic = request.form["topic"].strip()
+    if not topic:
+        return redirect(url_for("timer"))
+
+    connection = get_db_connection()
+    connection.execute(
+        """
+        INSERT OR IGNORE INTO active_session
+            (id, skill_id, topic, objective, started_at)
+        VALUES (1, ?, ?, ?, ?)
+        """,
+        (
+            request.form["skill_id"],
+            topic,
+            request.form.get("objective", ""),
+            int(time.time()),
+        ),
+    )
+    connection.commit()
+    connection.close()
+    return redirect(url_for("timer"))
 
 @app.route("/history")
 def history():
