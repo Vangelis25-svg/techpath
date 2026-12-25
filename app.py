@@ -35,6 +35,7 @@ LEVELS = [
 # One session can earn at most this much XP, so a forgotten timer doesn't count in full.
 MAX_XP_PER_SESSION = 90
 XP_PER_REVIEW = 5
+XP_PER_CHALLENGE = 20
 
 
 def get_xp(connection):
@@ -43,7 +44,10 @@ def get_xp(connection):
         (MAX_XP_PER_SESSION,),
     ).fetchone()[0]
     reviews = connection.execute("SELECT COUNT(*) FROM reviews").fetchone()[0]
-    return study + reviews * XP_PER_REVIEW
+    challenges = connection.execute(
+        "SELECT COUNT(*) FROM challenges WHERE status = 'Completed'"
+    ).fetchone()[0]
+    return study + reviews * XP_PER_REVIEW + challenges * XP_PER_CHALLENGE
 
 
 def get_badges(connection):
@@ -917,6 +921,47 @@ def toggle_lesson(lesson_id):
     connection.commit()
     connection.close()
     return redirect(url_for("learn"))
+
+
+@app.route("/challenges")
+def challenges():
+    connection = get_db_connection()
+    items = connection.execute(
+        """
+        SELECT challenges.*, skills.name AS skill_name
+        FROM challenges
+        JOIN skills ON challenges.skill_id = skills.id
+        ORDER BY skills.id, challenges.id
+        """
+    ).fetchall()
+    connection.close()
+    done_count = sum(1 for c in items if c["status"] == "Completed")
+    return render_template("challenges.html", items=items, done_count=done_count)
+
+
+@app.route("/challenges/<int:challenge_id>", methods=["POST"])
+def update_challenge(challenge_id):
+    status = request.form["status"]
+    link = request.form["link"].strip()
+    if status not in ("Not started", "In progress", "Completed"):
+        status = "Not started"
+    if link and not link.startswith(("https://", "http://")):
+        link = "https://" + link
+
+    connection = get_db_connection()
+    connection.execute(
+        """
+        UPDATE challenges
+        SET status = ?, notes = ?, link = ?,
+            completed_date = CASE WHEN ? = 'Completed'
+                                  THEN COALESCE(completed_date, date('now')) END
+        WHERE id = ?
+        """,
+        (status, request.form["notes"], link, status, challenge_id),
+    )
+    connection.commit()
+    connection.close()
+    return redirect(url_for("challenges"))
 
 
 @app.route("/report")

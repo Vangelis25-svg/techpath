@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Challenges - TechPath{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Practical challenges</h1>
+  <p>{{ done_count }} of {{ items|length }} completed · 20 XP each</p>
+  <progress value="{{ done_count }}" max="{{ items|length or 1 }}"></progress>
+</section>
+
+{% for c in items %}
+<section class="card">
+  <h2>{% if c["status"] == "Completed" %}✅ {% endif %}{{ c["title"] }}</h2>
+  <p class="meta">{{ c["skill_name"] }} · {{ c["difficulty"] }} · {{ c["status"] }}</p>
+  <p>{{ c["instructions"] }}</p>
+  <details>
+    <summary>Check your work</summary>
+    <p class="notes">{{ c["check_text"] }}</p>
+  </details>
+  <details>
+    <summary>Record progress</summary>
+    <form method="post" action="{{ url_for('update_challenge', challenge_id=c['id']) }}">
+      <label>Status
+        <select name="status">
+          {% for s in ["Not started", "In progress", "Completed"] %}
+          <option {% if c["status"] == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Notes <textarea name="notes" rows="3">{{ c["notes"] or "" }}</textarea></label>
+      <label>GitHub link (optional) <input type="text" name="link" value="{{ c['link'] or '' }}"></label>
+      <button type="submit">Save</button>
+    </form>
+  </details>
+  {% if c["link"] %}<p><a href="{{ c['link'] }}" target="_blank" rel="noopener">View my work</a></p>{% endif %}
+  <a class="suggest-btn" href="{{ url_for('timer', skill=c['skill_id'], topic=c['title'], objective=c['instructions']) }}">Start challenge</a>
+</section>
+{% endfor %}
+{% endblock %}

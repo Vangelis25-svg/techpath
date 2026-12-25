@@ -44,7 +44,7 @@ jobs:
               )
 
               try:
-                  with urlopen(req, timeout=30) as response:
+                  with urlopen(req, timeout=120) as response:
                       result = response.read().decode()
               except HTTPError as error:
                   details = error.read().decode()

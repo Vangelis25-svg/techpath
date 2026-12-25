@@ -93,3 +93,18 @@ CREATE TABLE IF NOT EXISTS lessons (
     UNIQUE (skill_id, title),
     FOREIGN KEY (skill_id) REFERENCES skills (id)
 );
+
+CREATE TABLE IF NOT EXISTS challenges (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    skill_id INTEGER NOT NULL,
+    difficulty TEXT NOT NULL,
+    title TEXT NOT NULL,
+    instructions TEXT NOT NULL,
+    check_text TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'Not started',
+    notes TEXT,
+    link TEXT,
+    completed_date TEXT,
+    UNIQUE (skill_id, title),
+    FOREIGN KEY (skill_id) REFERENCES skills (id)
+);

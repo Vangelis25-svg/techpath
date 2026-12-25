@@ -1,6 +1,7 @@
 import os
 import sqlite3
 
+from challenges import CHALLENGES
 from lessons import LESSONS
 
 os.makedirs("instance", exist_ok=True)
@@ -46,6 +47,15 @@ for skill_name, level, title, objective, exercise in LESSONS:
         SELECT id, ?, ?, ?, ? FROM skills WHERE name = ?
         """,
         (level, title, objective, exercise, skill_name),
+    )
+
+for skill_name, difficulty, title, instructions, check_text in CHALLENGES:
+    connection.execute(
+        """
+        INSERT OR IGNORE INTO challenges (skill_id, difficulty, title, instructions, check_text)
+        SELECT id, ?, ?, ?, ? FROM skills WHERE name = ?
+        """,
+        (difficulty, title, instructions, check_text, skill_name),
     )
 
 connection.commit()
