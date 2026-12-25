@@ -25,6 +25,7 @@
         <p class="notes">Practice: {{ l["exercise"] }}</p>
         <a class="suggest-btn" href="{{ url_for('timer', skill=l['skill_id'], topic=l['title'], objective=l['objective']) }}">Study</a>
         <form method="post" action="{{ url_for('toggle_lesson', lesson_id=l['id']) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit">{% if l["completed_date"] %}Undo{% else %}Mark completed{% endif %}</button>
         </form>
       </li>

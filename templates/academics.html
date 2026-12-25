@@ -45,6 +45,7 @@
 <section class="card">
   <h2>Add an assignment</h2>
   <form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="form_type" value="course">
 
     <label for="code">Course code</label>
@@ -67,6 +68,7 @@
   <h2>Add an assignment</h2>
   {% if courses %}
   <form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="form_type" value="assignment">
 
     <label for="course_id">Course</label>

@@ -70,6 +70,7 @@
         Day {{ r["interval"] }} review{% if r["days_late"] > 0 %}, {{ r["days_late"] }} day(s) late{% endif %}
       </span>
       <form method="post" action="{{ url_for('mark_review') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="session_id" value="{{ r['session_id'] }}">
         <input type="hidden" name="interval" value="{{ r['interval'] }}">
         <button type="submit">Done</button>
@@ -111,6 +112,7 @@
   </p>
 </section>
   <form method="post" action="{{ url_for('set_goal') }}" class="goal-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="goal">Change goal (minutes)</label>
     <input type="number" name="goal" id="goal" min="1" value="{{ weekly_goal }}" required>
     <button type="submit">Save goal</button>

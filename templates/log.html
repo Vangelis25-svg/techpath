@@ -6,6 +6,7 @@
 <div class="card">
     <h1>Log a learning session</h1>
     <form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <p>
             <label for="skill_id">Skill</label><br>
             <select name="skill_id" id="skill_id">

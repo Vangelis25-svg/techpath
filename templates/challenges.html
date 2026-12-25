@@ -21,6 +21,7 @@
   <details>
     <summary>Record progress</summary>
     <form method="post" action="{{ url_for('update_challenge', challenge_id=c['id']) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label>Status
         <select name="status">
           {% for s in ["Not started", "In progress", "Completed"] %}

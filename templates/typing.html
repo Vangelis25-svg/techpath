@@ -21,6 +21,7 @@
 
     <h2>Log a typing test</h2>
     <form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <p>
             <label for="wpm">Speed (WPM)</label><br>
             <input type="number" name="wpm" id="wpm" min="1" required>

@@ -2,6 +2,7 @@ from multiprocessing.dummy import connection
 import time
 from datetime import date, timedelta
 import os
+import secrets
 import sqlite3
 from flask import Flask, render_template, request, redirect, url_for, session, send_file
 from werkzeug.security import check_password_hash
@@ -9,6 +10,29 @@ from werkzeug.security import check_password_hash
 app = Flask(__name__)
 app.secret_key = os.environ.get("TECHPATH_SECRET", "dev-only-change-me")
 PASSWORD_HASH = os.environ.get("TECHPATH_PASSWORD_HASH")
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+
+
+def csrf_token():
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_hex(32)
+    return session["csrf_token"]
+
+
+app.jinja_env.globals["csrf_token"] = csrf_token
+
+
+@app.before_request
+def check_csrf():
+    if request.method != "POST":
+        return
+    sent = request.form.get("csrf_token", "")
+    expected = session.get("csrf_token", "")
+    if not expected or not secrets.compare_digest(sent.encode(), expected.encode()):
+        return "This form expired. Go back, refresh the page and try again.", 400
+
+
 @app.before_request
 def require_login():
     if not PASSWORD_HASH:

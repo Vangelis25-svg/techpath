@@ -5,6 +5,7 @@
   <h2>Edit session</h2>
 
   <form method="post" action="{{ url_for('edit_session', session_id=entry['id']) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="skill_id">Skill</label>
     <select name="skill_id" id="skill_id">
       {% for skill in skills %}

@@ -58,15 +58,18 @@
 
       {% if running["paused_at"] %}
       <form method="post" action="{{ url_for('resume_timer') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit">Resume</button>
       </form>
       {% else %}
       <form method="post" action="{{ url_for('pause_timer') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit">Pause</button>
       </form>
       {% endif %}
 
       <form id="mini-stop" method="post" action="{{ url_for('stop_timer') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="notes" id="mini-notes">
         <button type="submit">Stop</button>
       </form>

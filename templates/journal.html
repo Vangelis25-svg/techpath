@@ -22,6 +22,7 @@
             <details>
                 <summary>Reflect</summary>
                 <form method="post" action="{{ url_for('save_reflection', session_id=entry['id']) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     {% for name, label in fields %}
                     <label>{{ label }}
                         <textarea name="{{ name }}" rows="2">{{ entry[name] or "" }}</textarea>
