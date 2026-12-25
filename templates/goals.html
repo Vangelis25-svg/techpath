@@ -7,18 +7,39 @@
   <h1>Goals</h1>
 
   {% if items %}
-  <p>{{ done_count }} of {{ items|length }} goals done</p>
+  <p>{{ done_count }} of {{ items|length }} goals achieved</p>
   <progress value="{{ done_count }}" max="{{ items|length }}"></progress>
 
   <ul class="history">
     {% for g in items %}
     <li>
-      <strong>{% if g["done"] %}✅ {% endif %}{{ g["title"] }}</strong>
+      <strong>{% if g["achieved"] %}✅ {% endif %}{{ g["title"] }}</strong>
+      {% if g["target_minutes"] %}
+      <p class="meta">{{ g["skill_name"] }}: {{ g["week_minutes"] }} / {{ g["target_minutes"] }} min this week</p>
+      <progress value="{{ g['week_minutes'] }}" max="{{ g['target_minutes'] }}"></progress>
+      {% endif %}
       {% if g["target_date"] %}<span class="meta">Target: {{ g["target_date"] }}</span>{% endif %}
       {% if g["notes"] %}<p class="notes">{{ g["notes"] }}</p>{% endif %}
+
+      {% if not g["target_minutes"] %}
       <form method="post" action="{{ url_for('toggle_goal', goal_id=g['id']) }}">
         <button type="submit">{% if g["done"] %}Undo{% else %}Mark done{% endif %}</button>
       </form>
+      {% endif %}
+
+      <details>
+        <summary>Edit</summary>
+        <form method="post" action="{{ url_for('update_goal', goal_id=g['id']) }}">
+          <label>Goal <input type="text" name="title" value="{{ g['title'] }}" required></label>
+          {% if g["target_minutes"] %}
+          <label>Minutes per week <input type="number" name="target_minutes" min="1" value="{{ g['target_minutes'] }}" required></label>
+          {% endif %}
+          <button type="submit">Save changes</button>
+        </form>
+        <form method="post" action="{{ url_for('delete_goal', goal_id=g['id']) }}" onsubmit="return confirm('Delete this goal?');">
+          <button type="submit">Delete</button>
+        </form>
+      </details>
     </li>
     {% endfor %}
   </ul>
@@ -32,6 +53,17 @@
   <form method="post">
     <label for="title">Goal</label>
     <input type="text" name="title" id="title" required>
+
+    <label for="skill_id">Skill (for a weekly goal)</label>
+    <select name="skill_id" id="skill_id">
+      <option value="">No skill</option>
+      {% for skill in skills %}
+      <option value="{{ skill['id'] }}">{{ skill["name"] }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="target_minutes">Minutes per week</label>
+    <input type="number" name="target_minutes" id="target_minutes" min="1">
 
     <label for="target_date">Target date</label>
     <input type="date" name="target_date" id="target_date">

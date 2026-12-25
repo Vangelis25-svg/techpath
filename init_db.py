@@ -29,6 +29,14 @@ for old_name in ["Networking", "Cybersecurity"]:
         connection.execute("UPDATE learning_sessions SET skill_id = ? WHERE skill_id = ?", (merged_id, old[0]))
         connection.execute("UPDATE active_session SET skill_id = ? WHERE skill_id = ?", (merged_id, old[0]))
         connection.execute("DELETE FROM skills WHERE id = ?", (old[0],))
+
+
+goal_columns = [row[1] for row in connection.execute("PRAGMA table_info(goals)")]
+
+for name in ["skill_id", "target_minutes"]:
+    if name not in goal_columns:
+        connection.execute(f"ALTER TABLE goals ADD COLUMN {name} INTEGER")
+        
 connection.commit()
 connection.close()
 

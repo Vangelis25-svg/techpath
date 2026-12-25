@@ -654,24 +654,59 @@ def goals():
     connection = get_db_connection()
 
     if request.method == "POST":
+        skill_id = request.form.get("skill_id", type=int)
+        target_minutes = request.form.get("target_minutes", type=int)
+        if not skill_id or not target_minutes or target_minutes < 1:
+            skill_id = target_minutes = None
+
         connection.execute(
-            "INSERT INTO goals (title, target_date, notes) VALUES (?, ?, ?)",
+            """
+            INSERT INTO goals (title, target_date, notes, skill_id, target_minutes)
+            VALUES (?, ?, ?, ?, ?)
+            """,
             (
                 request.form["title"],
                 request.form["target_date"] or None,
                 request.form["notes"],
+                skill_id,
+                target_minutes,
             ),
         )
         connection.commit()
         connection.close()
         return redirect(url_for("goals"))
 
-    items = connection.execute(
-        "SELECT * FROM goals ORDER BY done ASC, target_date IS NULL, target_date ASC, id DESC"
+    today = date.today()
+    week_start = today - timedelta(days=today.weekday())
+    rows = connection.execute(
+        """
+        SELECT goals.*, skills.name AS skill_name,
+               (SELECT COALESCE(SUM(minutes), 0)
+                FROM learning_sessions
+                WHERE learning_sessions.skill_id = goals.skill_id
+                  AND session_date >= ?) AS week_minutes
+        FROM goals
+        LEFT JOIN skills ON goals.skill_id = skills.id
+        ORDER BY goals.done ASC, goals.id DESC
+        """,
+        (week_start.isoformat(),),
     ).fetchall()
+    skills = connection.execute("SELECT * FROM skills").fetchall()
     connection.close()
-    done_count = sum(1 for g in items if g["done"])
-    return render_template("goals.html", items=items, done_count=done_count)
+
+    items = []
+    for row in rows:
+        goal = dict(row)
+        if goal["target_minutes"]:
+            goal["achieved"] = goal["week_minutes"] >= goal["target_minutes"]
+        else:
+            goal["achieved"] = bool(goal["done"])
+        items.append(goal)
+
+    done_count = sum(1 for g in items if g["achieved"])
+    return render_template(
+        "goals.html", items=items, skills=skills, done_count=done_count
+    )
 
 
 @app.route("/goals/<int:goal_id>/toggle", methods=["POST"])
@@ -682,7 +717,31 @@ def toggle_goal(goal_id):
     connection.close()
     return redirect(url_for("goals"))
 
-@app.route("/report")
+
+@app.route("/goals/<int:goal_id>/update", methods=["POST"])
+def update_goal(goal_id):
+    title = request.form["title"].strip()
+    target_minutes = request.form.get("target_minutes", type=int)
+    connection = get_db_connection()
+    if title:
+        connection.execute("UPDATE goals SET title = ? WHERE id = ?", (title, goal_id))
+    if target_minutes and target_minutes > 0:
+        connection.execute(
+            "UPDATE goals SET target_minutes = ? WHERE id = ?", (target_minutes, goal_id)
+        )
+    connection.commit()
+    connection.close()
+    return redirect(url_for("goals"))
+
+
+@app.route("/goals/<int:goal_id>/delete", methods=["POST"])
+def delete_goal(goal_id):
+    connection = get_db_connection()
+    connection.execute("DELETE FROM goals WHERE id = ?", (goal_id,))
+    connection.commit()
+    connection.close()
+    return redirect(url_for("goals"))
+
 @app.route("/report")
 def report():
     connection = get_db_connection()
