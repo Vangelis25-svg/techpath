@@ -877,6 +877,48 @@ def progress():
     )
 
 
+@app.route("/learn")
+def learn():
+    connection = get_db_connection()
+    rows = connection.execute(
+        """
+        SELECT lessons.*, skills.name AS skill_name
+        FROM lessons
+        JOIN skills ON lessons.skill_id = skills.id
+        ORDER BY skills.id, lessons.id
+        """
+    ).fetchall()
+    connection.close()
+
+    tracks = {}
+    for row in rows:
+        track = tracks.setdefault(
+            row["skill_name"],
+            {"name": row["skill_name"], "done": 0, "total": 0, "levels": {}},
+        )
+        track["total"] += 1
+        track["done"] += 1 if row["completed_date"] else 0
+        track["levels"].setdefault(row["level"], []).append(row)
+
+    return render_template("learn.html", tracks=list(tracks.values()))
+
+
+@app.route("/learn/<int:lesson_id>/toggle", methods=["POST"])
+def toggle_lesson(lesson_id):
+    connection = get_db_connection()
+    connection.execute(
+        """
+        UPDATE lessons
+        SET completed_date = CASE WHEN completed_date IS NULL THEN date('now') END
+        WHERE id = ?
+        """,
+        (lesson_id,),
+    )
+    connection.commit()
+    connection.close()
+    return redirect(url_for("learn"))
+
+
 @app.route("/report")
 def report():
     connection = get_db_connection()

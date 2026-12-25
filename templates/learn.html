@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Learn - TechPath{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Learning paths</h1>
+  <p class="meta">Study in any order. Completing lessons shows progress, not mastery.</p>
+</section>
+
+{% for track in tracks %}
+<section class="card">
+  <h2>{{ track["name"] }}</h2>
+  <p class="meta">{{ track["done"] }} of {{ track["total"] }} lessons completed</p>
+  <progress value="{{ track['done'] }}" max="{{ track['total'] }}"></progress>
+
+  {% for level, lessons in track["levels"].items() %}
+  <details>
+    <summary>{{ level }}</summary>
+    <ul class="history">
+      {% for l in lessons %}
+      <li>
+        <strong>{% if l["completed_date"] %}✅ {% endif %}{{ l["title"] }}</strong>
+        <p class="notes">Objective: {{ l["objective"] }}</p>
+        <p class="notes">Practice: {{ l["exercise"] }}</p>
+        <a class="suggest-btn" href="{{ url_for('timer', skill=l['skill_id'], topic=l['title'], objective=l['objective']) }}">Study</a>
+        <form method="post" action="{{ url_for('toggle_lesson', lesson_id=l['id']) }}">
+          <button type="submit">{% if l["completed_date"] %}Undo{% else %}Mark completed{% endif %}</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

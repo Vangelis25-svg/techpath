@@ -1,6 +1,8 @@
 import os
 import sqlite3
 
+from lessons import LESSONS
+
 os.makedirs("instance", exist_ok=True)
 
 connection = sqlite3.connect("instance/techpath.db")
@@ -37,6 +39,15 @@ for name in ["skill_id", "target_minutes"]:
     if name not in goal_columns:
         connection.execute(f"ALTER TABLE goals ADD COLUMN {name} INTEGER")
         
+for skill_name, level, title, objective, exercise in LESSONS:
+    connection.execute(
+        """
+        INSERT OR IGNORE INTO lessons (skill_id, level, title, objective, exercise)
+        SELECT id, ?, ?, ?, ? FROM skills WHERE name = ?
+        """,
+        (level, title, objective, exercise, skill_name),
+    )
+
 connection.commit()
 connection.close()
 

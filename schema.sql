@@ -82,3 +82,14 @@ CREATE TABLE IF NOT EXISTS active_session (
     paused_seconds INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (skill_id) REFERENCES skills (id)
 );
+CREATE TABLE IF NOT EXISTS lessons (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    skill_id INTEGER NOT NULL,
+    level TEXT NOT NULL,
+    title TEXT NOT NULL,
+    objective TEXT NOT NULL,
+    exercise TEXT NOT NULL,
+    completed_date TEXT,
+    UNIQUE (skill_id, title),
+    FOREIGN KEY (skill_id) REFERENCES skills (id)
+);
