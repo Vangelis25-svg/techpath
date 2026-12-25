@@ -751,3 +751,30 @@ main {
         padding-bottom: calc(6rem + env(safe-area-inset-bottom));
     }
 }
+.badges {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 0.6rem;
+}
+
+.badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.8rem;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    opacity: 0.55;
+}
+
+.badge.earned {
+    opacity: 1;
+    border-color: var(--cyan);
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+}
+
+.badge-icon {
+    font-size: 1.6rem;
+}

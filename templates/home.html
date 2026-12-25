@@ -31,6 +31,17 @@
         {% endif %}
     </p>
 </div>
+<h2>Badges</h2>
+<div class="badges">
+    {% for b in badges %}
+    <div class="badge{% if b['earned'] %} earned{% endif %}">
+        <span class="badge-icon">{{ b["icon"] }}</span>
+        <strong>{{ b["name"] }}</strong>
+        <small>{{ b["goal"] }}</small>
+        <small>{% if b["earned"] %}Earned{% else %}{{ b["progress"] }} / {{ b["target"] }}{% endif %}</small>
+    </div>
+    {% endfor %}
+</div>
     <div class="stats">
     <div class="stat">
         <span class="stat-number">{{ stats["total_sessions"] }}</span>

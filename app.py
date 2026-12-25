@@ -32,6 +32,55 @@ LEVELS = [
 ]
 
 
+# One session can earn at most this much XP, so a forgotten timer doesn't count in full.
+MAX_XP_PER_SESSION = 90
+XP_PER_REVIEW = 5
+
+
+def get_xp(connection):
+    study = connection.execute(
+        "SELECT COALESCE(SUM(MIN(minutes, ?)), 0) FROM learning_sessions",
+        (MAX_XP_PER_SESSION,),
+    ).fetchone()[0]
+    reviews = connection.execute("SELECT COUNT(*) FROM reviews").fetchone()[0]
+    return study + reviews * XP_PER_REVIEW
+
+
+def get_badges(connection):
+    def one(query):
+        return connection.execute(query).fetchone()[0]
+
+    sessions = one("SELECT COUNT(*) FROM learning_sessions")
+    minutes = one("SELECT COALESCE(SUM(minutes), 0) FROM learning_sessions")
+    best_week = one(
+        """
+        SELECT COALESCE(MAX(days), 0) FROM (
+            SELECT COUNT(DISTINCT session_date) AS days
+            FROM learning_sessions
+            GROUP BY date(session_date, '-6 days', 'weekday 1')
+        )
+        """
+    )
+    reviews = one("SELECT COUNT(*) FROM reviews")
+    typing = one("SELECT COUNT(*) FROM typing_sessions")
+
+    # (icon, name, what to do, current value, target)
+    badges = [
+        ("🌱", "First step", "Save 1 session", sessions, 1),
+        ("🔥", "Consistent", "Study 4 days in one week", best_week, 4),
+        ("🎯", "Ten sessions", "Save 10 sessions", sessions, 10),
+        ("⏳", "Five hours", "Study 300 minutes", minutes, 300),
+        ("🧠", "Reviser", "Complete 5 revisions", reviews, 5),
+        ("⌨️", "Typist", "Log a typing test", typing, 1),
+    ]
+    return [
+        {"icon": icon, "name": name, "goal": goal,
+         "progress": min(value, target), "target": target,
+         "earned": value >= target}
+        for icon, name, goal, value, target in badges
+    ]
+
+
 def get_level(total_xp):
     level_index = 0
     for i, (needed, title) in enumerate(LEVELS):
@@ -72,7 +121,8 @@ def home():
     stats = connection.execute(
         "SELECT COUNT(*) AS total_sessions, COALESCE(SUM(minutes), 0) AS total_minutes FROM learning_sessions"
     ).fetchone()
-    level = get_level(stats["total_minutes"])
+    level = get_level(get_xp(connection))
+    badges = get_badges(connection)
     today = date.today()
     week_start = today - timedelta(days=today.weekday())
 
@@ -217,6 +267,7 @@ def home():
         level=level,
         suggestion=suggestion,
         mission=mission,
+        badges=badges,
         best_typing=best_typing,
         weekly_goal=weekly_goal,
         weekly_total=weekly_total,
@@ -244,7 +295,7 @@ def log_session():
         connection.commit()
         connection.close()
         
-        return redirect(url_for("home", saved=1, xp=minutes))
+        return redirect(url_for("home", saved=1, xp=min(int(minutes), MAX_XP_PER_SESSION)))
 
     skills = connection.execute("SELECT * FROM skills").fetchall()
     
@@ -334,7 +385,7 @@ def stop_timer():
     connection.execute("DELETE FROM active_session")
     connection.commit()
     connection.close()
-    return redirect(url_for("home", saved=1, xp=minutes))
+    return redirect(url_for("home", saved=1, xp=min(minutes, MAX_XP_PER_SESSION)))
 
 @app.route("/timer/start", methods=["POST"])
 def start_timer():
@@ -793,8 +844,22 @@ def report():
         (totals["start"], totals["end"]),
     ).fetchone()
 
+    # Weekly goals count as done when this week's minutes reach the target.
     goal_counts = connection.execute(
-        "SELECT COUNT(*) AS total, COALESCE(SUM(done), 0) AS done FROM goals"
+        """
+        SELECT COUNT(*) AS total,
+               COALESCE(SUM(
+                   CASE
+                       WHEN target_minutes IS NULL THEN done
+                       ELSE (SELECT COALESCE(SUM(minutes), 0)
+                             FROM learning_sessions
+                             WHERE learning_sessions.skill_id = goals.skill_id
+                               AND session_date BETWEEN ? AND ?) >= target_minutes
+                   END
+               ), 0) AS done
+        FROM goals
+        """,
+        (totals["start"], totals["end"]),
     ).fetchone()
     connection.close()
 
