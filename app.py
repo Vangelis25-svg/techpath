@@ -793,6 +793,90 @@ def delete_goal(goal_id):
     connection.close()
     return redirect(url_for("goals"))
 
+@app.route("/progress")
+def progress():
+    connection = get_db_connection()
+    today = date.today()
+
+    totals = connection.execute(
+        "SELECT COUNT(*) AS sessions, COALESCE(SUM(minutes), 0) AS minutes FROM learning_sessions"
+    ).fetchone()
+    by_skill = connection.execute(
+        """
+        SELECT skills.name AS name,
+               COUNT(learning_sessions.id) AS sessions,
+               COALESCE(SUM(learning_sessions.minutes), 0) AS minutes
+        FROM skills
+        LEFT JOIN learning_sessions ON learning_sessions.skill_id = skills.id
+        GROUP BY skills.id
+        ORDER BY minutes DESC
+        """
+    ).fetchall()
+    day_rows = connection.execute(
+        """
+        SELECT session_date, SUM(minutes) AS minutes
+        FROM learning_sessions
+        GROUP BY session_date
+        ORDER BY session_date
+        """
+    ).fetchall()
+    reviews = connection.execute("SELECT COUNT(*) FROM reviews").fetchone()[0]
+    projects = connection.execute(
+        "SELECT status, COUNT(*) AS total FROM projects GROUP BY status"
+    ).fetchall()
+    typing = connection.execute(
+        "SELECT wpm, accuracy FROM typing_sessions ORDER BY id"
+    ).fetchall()
+    connection.close()
+
+    minutes_on = {date.fromisoformat(r["session_date"]): r["minutes"] for r in day_rows}
+
+    # Streaks: days in a row with at least one session.
+    longest = run = 0
+    previous = None
+    for day in sorted(minutes_on):
+        run = run + 1 if previous and day - previous == timedelta(days=1) else 1
+        longest = max(longest, run)
+        previous = day
+
+    current = 0
+    day = today if today in minutes_on else today - timedelta(days=1)
+    while day in minutes_on:
+        current += 1
+        day -= timedelta(days=1)
+
+    # Heatmap: the last 12 weeks, starting on a Monday.
+    start = today - timedelta(days=today.weekday(), weeks=11)
+    heatmap = []
+    for i in range((today - start).days + 1):
+        day = start + timedelta(days=i)
+        minutes = minutes_on.get(day, 0)
+        shade = 0 if minutes == 0 else 1 if minutes < 30 else 2 if minutes < 60 else 3
+        heatmap.append({"date": day.isoformat(), "minutes": minutes, "shade": shade})
+
+    # Minutes in each of the last 6 months, oldest first.
+    months = []
+    for back in range(5, -1, -1):
+        index = today.year * 12 + today.month - 1 - back
+        year, month = index // 12, index % 12 + 1
+        total = sum(m for d, m in minutes_on.items() if d.year == year and d.month == month)
+        months.append({"label": date(year, month, 1).strftime("%b %Y"), "minutes": total})
+
+    return render_template(
+        "progress.html",
+        totals=totals,
+        by_skill=by_skill,
+        active_days=len(minutes_on),
+        current_streak=current,
+        longest_streak=longest,
+        heatmap=heatmap,
+        months=months,
+        reviews=reviews,
+        projects=projects,
+        typing=typing,
+    )
+
+
 @app.route("/report")
 def report():
     connection = get_db_connection()

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Progress - TechPath{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Progress</h1>
+  <ul class="history">
+    <li><strong>{{ totals["minutes"] }}</strong> minutes in <strong>{{ totals["sessions"] }}</strong> sessions</li>
+    <li><strong>{{ active_days }}</strong> active days</li>
+    <li>Current streak: <strong>{{ current_streak }}</strong> day(s) · Longest: <strong>{{ longest_streak }}</strong></li>
+  </ul>
+  <p class="meta">Study time shows effort. It does not prove skill on its own.</p>
+</section>
+
+<section class="card">
+  <h2>Last 12 weeks</h2>
+  <div class="heatmap">
+    {% for d in heatmap %}
+    <div class="heat heat-{{ d['shade'] }}" title="{{ d['date'] }}: {{ d['minutes'] }} min"></div>
+    {% endfor %}
+  </div>
+  <p class="meta">Brighter squares mean more minutes.</p>
+</section>
+
+<section class="card">
+  <h2>Time per skill</h2>
+  {% for s in by_skill %}
+  <p>{{ s["name"] }} <span class="meta">{{ s["minutes"] }} min · {{ s["sessions"] }} session(s)</span></p>
+  <progress value="{{ s['minutes'] }}" max="{{ totals['minutes'] or 1 }}"></progress>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>By month</h2>
+  <ul class="history">
+    {% for m in months %}
+    <li>{{ m["label"] }} <span class="meta">{{ m["minutes"] }} min</span></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Practice evidence</h2>
+  <ul class="history">
+    <li>Revisions completed: <strong>{{ reviews }}</strong></li>
+    {% for p in projects %}
+    <li>Projects ({{ p["status"] }}): <strong>{{ p["total"] }}</strong></li>
+    {% else %}
+    <li>No projects recorded yet.</li>
+    {% endfor %}
+    {% if typing %}
+    <li>Typing: first test <strong>{{ typing[0]["wpm"] }} WPM</strong> ({{ typing[0]["accuracy"] }}%), latest <strong>{{ typing[-1]["wpm"] }} WPM</strong> ({{ typing[-1]["accuracy"] }}%)</li>
+    {% else %}
+    <li>No typing tests yet.</li>
+    {% endif %}
+  </ul>
+</section>
+{% endblock %}
