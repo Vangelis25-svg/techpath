@@ -1,0 +1,32 @@
+# (key, skill, lesson, question, right answer, wrong answer, wrong answer, explanation)
+P, W, N, T = "Python", "Web Development", "Networking & Cybersecurity", "Typing"
+
+QUESTIONS = [
+    ("py1", P, "Variables and data types", "What type does input() return?", "A string", "An integer", "It depends on what is typed", "input() always returns text. Use int() to get a number."),
+    ("py2", P, "Decisions with if", "Which operator checks whether two values are equal?", "==", "=", "=>", "= assigns a value, == compares."),
+    ("py3", P, "Loops", "How many times does for i in range(3) run?", "3 times", "2 times", "4 times", "range(3) gives 0, 1 and 2."),
+    ("py4", P, "Functions", "What does return do?", "Sends a value back to the caller", "Prints a value on screen", "Restarts the function", "Printing shows a value. Returning lets the program use it."),
+    ("py5", P, "Lists and dictionaries", "What is the first index of a list?", "0", "1", "-1", "Python counts from 0. -1 means the last item."),
+    ("py6", P, "Files and errors", "Which block handles an error raised inside try?", "except", "else", "return", "except runs when the code in try fails."),
+    ("py7", P, "Classes", "What does self refer to in a method?", "The object the method was called on", "The class file", "The previous method", "self is the particular object being used."),
+    ("py8", P, "Testing", "Why write automated tests?", "To check the code still works after changes", "To make the program run faster", "To hide errors from users", "Tests catch things you break by accident."),
+    ("web1", W, "HTML structure", "Which tag makes a link?", "<a>", "<link>", "<href>", "<a href=...> is a link. <link> attaches files such as CSS."),
+    ("web2", W, "HTML forms", "Which attribute sets the name a form value is sent under?", "name", "id", "class", "Flask reads request.form using the name attribute."),
+    ("web3", W, "CSS basics", "In CSS, what does .card select?", "Elements with class card", "The element with id card", "All <card> tags", "A dot means class, # means id."),
+    ("web4", W, "Responsive layouts", "What does a media query do?", "Applies CSS only under certain conditions", "Loads images from a server", "Searches the page for videos", "For example, different rules on narrow screens."),
+    ("web5", W, "JavaScript and the DOM", "Which method runs code when something is clicked?", "addEventListener", "getElementById", "textContent", "getElementById finds an element. addEventListener reacts to it."),
+    ("web6", W, "Flask routes and templates", "What does @app.route(\"/about\") do?", "Connects the /about address to a function", "Creates an about.html file", "Redirects every page to /about", "The function below it answers that address."),
+    ("web7", W, "Databases in Flask", "Why use ? placeholders in SQL?", "To stop SQL injection", "To make queries shorter", "To create missing columns", "The database treats the values as data, never as commands."),
+    ("web8", W, "Web security basics", "What does a CSRF token prove?", "The request came from your own page", "The password is strong", "The connection is encrypted", "Other sites cannot read your page, so they do not know the token."),
+    ("net1", N, "LAN, MAN and WAN", "Which network covers a city?", "MAN", "LAN", "WAN", "LAN is a building, MAN a city, WAN countries and beyond."),
+    ("net2", N, "IP and MAC addresses", "Which address is tied to the network card?", "MAC address", "IP address", "Port number", "An IP address can change with the network."),
+    ("net3", N, "Linux basic commands", "Which command shows the current folder?", "pwd", "ls", "cd", "pwd prints the path, ls lists contents, cd changes folder."),
+    ("net4", N, "Subnetting", "How many usable hosts are in a /26?", "62", "64", "30", "6 host bits give 64 addresses, minus network and broadcast."),
+    ("net5", N, "Ports and protocols", "Which port does HTTPS normally use?", "443", "80", "22", "80 is HTTP and 22 is SSH."),
+    ("net6", N, "Common vulnerabilities", "What is phishing?", "Tricking people into giving away information", "Guessing every possible password", "Flooding a server with traffic", "The other two are brute force and denial of service."),
+    ("net7", N, "Designing a small network", "Why put guest Wi-Fi on a separate network?", "So guests cannot reach staff devices", "To make the signal stronger", "To save IP addresses forever", "Separation limits what an untrusted device can touch."),
+    ("net8", N, "Packet analysis", "What does DNS do?", "Turns names into IP addresses", "Encrypts web pages", "Assigns MAC addresses", "Your computer asks DNS where a website lives."),
+    ("typ1", T, "Home row", "Which keys do the index fingers rest on?", "F and J", "D and K", "G and H", "F and J have small bumps so you can find them by touch."),
+    ("typ2", T, "Top and bottom rows", "What should you improve first?", "Accuracy", "Speed", "Loudness", "Speed follows once the movements are accurate."),
+    ("typ3", T, "Numbers, symbols and code", "Which key is usually held to type { ?", "Shift", "Ctrl", "Alt", "On a US layout, Shift with [ gives {."),
+]

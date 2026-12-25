@@ -2,10 +2,12 @@ from multiprocessing.dummy import connection
 import time
 from datetime import date, timedelta
 import os
+import random
 import secrets
 import sqlite3
 from flask import Flask, render_template, request, redirect, url_for, session, send_file
 from werkzeug.security import check_password_hash
+from quiz_bank import QUESTIONS
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("TECHPATH_SECRET", "dev-only-change-me")
@@ -1023,6 +1025,103 @@ def update_challenge(challenge_id):
     connection.commit()
     connection.close()
     return redirect(url_for("challenges"))
+
+
+# Days to wait before asking again, by number of correct answers in a row.
+QUIZ_GAPS = [1, 3, 7, 14]
+
+
+def question_options(question):
+    options = list(question[4:7])
+    random.Random(question[0]).shuffle(options)
+    return options
+
+
+@app.route("/revise")
+def revise():
+    connection = get_db_connection()
+    attempts = connection.execute(
+        "SELECT question_key, correct, attempted_date FROM quiz_attempts ORDER BY id"
+    ).fetchall()
+    studied = connection.execute(
+        """
+        SELECT skills.name AS skill, lessons.title AS title
+        FROM lessons
+        JOIN skills ON lessons.skill_id = skills.id
+        WHERE lessons.completed_date IS NOT NULL
+           OR EXISTS (SELECT 1 FROM learning_sessions
+                      WHERE learning_sessions.skill_id = lessons.skill_id
+                        AND learning_sessions.topic = lessons.title)
+        """
+    ).fetchall()
+    connection.close()
+    studied = {(r["skill"], r["title"]) for r in studied}
+
+    history = {}
+    for a in attempts:
+        history.setdefault(a["question_key"], []).append(a)
+
+    # Lower rank is asked sooner: missed, due, studied but new, then other new.
+    waiting = []
+    for number, q in enumerate(QUESTIONS):
+        past = history.get(q[0])
+        if not past:
+            rank = 2 if (q[1], q[2]) in studied else 3
+        elif not past[-1]["correct"]:
+            if past[-1]["attempted_date"] == date.today().isoformat():
+                rank = 4
+            else:
+                rank = 0
+        else:
+            streak = 0
+            for a in reversed(past):
+                if not a["correct"]:
+                    break
+                streak += 1
+            gap = QUIZ_GAPS[min(streak, len(QUIZ_GAPS)) - 1]
+            last = date.fromisoformat(past[-1]["attempted_date"])
+            if (date.today() - last).days < gap:
+                continue
+            rank = 1
+        waiting.append((rank, number, q))
+    question = min(waiting)[2] if waiting else None
+
+    scores = {}
+    for q in QUESTIONS:
+        for a in history.get(q[0], []):
+            score = scores.setdefault(q[1], {"skill": q[1], "right": 0, "total": 0})
+            score["total"] += 1
+            score["right"] += a["correct"]
+
+    weak = [q for q in QUESTIONS if q[0] in history and not history[q[0]][-1]["correct"]]
+
+    answered = next((q for q in QUESTIONS if q[0] == request.args.get("answered")), None)
+    return render_template(
+        "revise.html",
+        question=question,
+        options=question_options(question) if question else [],
+        answered=answered,
+        was_right=request.args.get("right") == "1",
+        scores=list(scores.values()),
+        weak=weak,
+    )
+
+
+@app.route("/revise/answer", methods=["POST"])
+def answer_question():
+    question = next((q for q in QUESTIONS if q[0] == request.form["key"]), None)
+    if question is None:
+        return redirect(url_for("revise"))
+
+    right = int(request.form.get("choice") == question[4])
+    connection = get_db_connection()
+    connection.execute(
+        "INSERT INTO quiz_attempts (question_key, correct) VALUES (?, ?)",
+        (question[0], right),
+    )
+    connection.commit()
+    connection.close()
+    return redirect(url_for("revise", answered=question[0], right=right))
 
 
 @app.route("/report")

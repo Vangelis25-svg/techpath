@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Revise - TechPath{% endblock %}
+
+{% block content %}
+{% if answered %}
+<section class="card">
+  <h2>{% if was_right %}✅ Correct{% else %}❌ Not quite{% endif %}</h2>
+  <p>{{ answered[3] }}</p>
+  <p><strong>Answer:</strong> {{ answered[4] }}</p>
+  <p class="notes">{{ answered[7] }}</p>
+  <a class="suggest-btn" href="{{ url_for('revise') }}">Next question</a>
+</section>
+{% elif question %}
+<section class="card">
+  <h1>Revision</h1>
+  <p class="meta">{{ question[1] }} · {{ question[2] }}</p>
+  <p><strong>{{ question[3] }}</strong></p>
+  <form method="post" action="{{ url_for('answer_question') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="key" value="{{ question[0] }}">
+    {% for option in options %}
+    <p><button type="submit" name="choice" value="{{ option }}">{{ option }}</button></p>
+    {% endfor %}
+  </form>
+</section>
+{% else %}
+<section class="card">
+  <h1>All caught up</h1>
+  <p>No questions are due. Come back tomorrow.</p>
+</section>
+{% endif %}
+
+{% if scores %}
+<section class="card">
+  <h2>Quiz performance</h2>
+  <ul class="history">
+    {% for s in scores %}
+    <li>{{ s["skill"] }} <span class="meta">{{ s["right"] }} of {{ s["total"] }} correct</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if weak and not (question and not answered) %}
+<section class="card">
+  <h2>Revise these</h2>
+  <ul class="history">
+    {% for q in weak %}
+    <li>{{ q[1] }}: {{ q[2] }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

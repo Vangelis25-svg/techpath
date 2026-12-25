@@ -39,6 +39,7 @@
       <a href="{{ url_for('log_session') }}" class="{% if request.endpoint == 'log_session' %}active{% endif %}"><span class="icon">📝</span><span class="label">Log session</span></a>
       <a href="{{ url_for('learn') }}" class="{% if request.endpoint == 'learn' %}active{% endif %}"><span class="icon">🧭</span><span class="label">Learn</span></a>
       <a href="{{ url_for('challenges') }}" class="{% if request.endpoint == 'challenges' %}active{% endif %}"><span class="icon">⚔️</span><span class="label">Challenges</span></a>
+      <a href="{{ url_for('revise') }}" class="{% if request.endpoint == 'revise' %}active{% endif %}"><span class="icon">🧠</span><span class="label">Revise</span></a>
       <a href="{{ url_for('history') }}" class="{% if request.endpoint == 'history' %}active{% endif %}"><span class="icon">📜</span><span class="label">History</span></a>
       <a href="{{ url_for('typing_page') }}" class="{% if request.endpoint == 'typing_page' %}active{% endif %}"><span class="icon">⌨️</span><span class="label">Typing</span></a>
       <a href="{{ url_for('scholarships') }}" class="{% if request.endpoint == 'scholarships' %}active{% endif %}"><span class="icon">🎓</span><span class="label">Scholarships</span></a>

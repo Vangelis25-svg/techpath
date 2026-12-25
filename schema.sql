@@ -108,3 +108,10 @@ CREATE TABLE IF NOT EXISTS challenges (
     UNIQUE (skill_id, title),
     FOREIGN KEY (skill_id) REFERENCES skills (id)
 );
+
+CREATE TABLE IF NOT EXISTS quiz_attempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question_key TEXT NOT NULL,
+    correct INTEGER NOT NULL,
+    attempted_date TEXT NOT NULL DEFAULT (date('now'))
+);
