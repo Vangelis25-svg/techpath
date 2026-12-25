@@ -164,10 +164,16 @@ def home():
     mission = None
     if suggestion:
         last = connection.execute(
-            "SELECT topic FROM learning_sessions WHERE skill_id = ? ORDER BY id DESC LIMIT 1",
+            """
+            SELECT topic, next_step FROM learning_sessions
+            WHERE skill_id = ? ORDER BY id DESC LIMIT 1
+            """,
             (suggestion["id"],),
         ).fetchone()
-        topic = last["topic"] if last else suggestion["name"] + " basics"
+        if last:
+            topic = last["next_step"] or last["topic"]
+        else:
+            topic = suggestion["name"] + " basics"
         mission = {
             "skill_id": suggestion["id"],
             "skill": suggestion["name"],
@@ -550,13 +556,26 @@ def set_goal():
     connection.commit()
     connection.close()
     return redirect(url_for("home"))
+REFLECTION_FIELDS = [
+    ("learned", "What I learned"),
+    ("difficult", "What I found difficult"),
+    ("questions", "Questions I still have"),
+    ("practical", "Practical work I did"),
+    ("next_step", "What I will study next"),
+]
+
+
 @app.route("/journal")
 def journal():
     connection = get_db_connection()
     rows = connection.execute(
         """
         SELECT learning_sessions.session_date, skills.name AS skill_name,
-               learning_sessions.topic, learning_sessions.minutes
+               learning_sessions.topic, learning_sessions.minutes,
+               learning_sessions.id, learning_sessions.objective,
+               learning_sessions.notes, learning_sessions.learned,
+               learning_sessions.difficult, learning_sessions.questions,
+               learning_sessions.practical, learning_sessions.next_step
         FROM learning_sessions
         JOIN skills ON learning_sessions.skill_id = skills.id
         ORDER BY learning_sessions.session_date DESC, learning_sessions.id DESC
@@ -573,7 +592,25 @@ def journal():
         day["total"] += row["minutes"]
         day["entries"].append(row)
 
-    return render_template("journal.html", days=list(days.values()))
+    return render_template(
+        "journal.html", days=list(days.values()), fields=REFLECTION_FIELDS
+    )
+
+
+@app.route("/journal/<int:session_id>", methods=["POST"])
+def save_reflection(session_id):
+    # Column names come from our own list, never from the form.
+    columns = ", ".join(f"{name} = ?" for name, _ in REFLECTION_FIELDS)
+    values = [request.form.get(name, "").strip() for name, _ in REFLECTION_FIELDS]
+
+    connection = get_db_connection()
+    connection.execute(
+        f"UPDATE learning_sessions SET {columns} WHERE id = ?",
+        (*values, session_id),
+    )
+    connection.commit()
+    connection.close()
+    return redirect(url_for("journal", _anchor=f"s{session_id}"))
 
 @app.route("/login", methods=["GET", "POST"])
 def login():

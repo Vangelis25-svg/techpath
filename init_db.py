@@ -58,6 +58,12 @@ for skill_name, difficulty, title, instructions, check_text in CHALLENGES:
         (difficulty, title, instructions, check_text, skill_name),
     )
 
+session_columns = [row[1] for row in connection.execute("PRAGMA table_info(learning_sessions)")]
+
+for name in ["learned", "difficult", "questions", "practical", "next_step"]:
+    if name not in session_columns:
+        connection.execute(f"ALTER TABLE learning_sessions ADD COLUMN {name} TEXT")
+
 connection.commit()
 connection.close()
 

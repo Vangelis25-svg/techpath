@@ -1,25 +1,40 @@
 {% extends "base.html" %}
 
-{% block title %}Learning log - TechPath{% endblock %}
+{% block title %}Learning journal - TechPath{% endblock %}
 
 {% block content %}
 <div class="card">
-    <h1>Learning log</h1>
+    <h1>Learning journal</h1>
+    <p class="meta">Sessions appear here automatically. Add your reflections when you like.</p>
 
-    {% if days %}
-        {% for day in days %}
-        <h2>{{ day["date"] }} <span class="meta">{{ day["total"] }} min</span></h2>
-        <ul class="history">
-            {% for entry in day["entries"] %}
-            <li>
-                <strong>{{ entry["skill_name"] }}</strong>: {{ entry["topic"] }}
-                <span class="meta">{{ entry["minutes"] }} min</span>
-            </li>
+    {% for day in days %}
+    <h2>{{ day["date"] }} <span class="meta">{{ day["total"] }} min</span></h2>
+    <ul class="history">
+        {% for entry in day["entries"] %}
+        <li id="s{{ entry['id'] }}">
+            <strong>{{ entry["skill_name"] }}</strong>: {{ entry["topic"] }}
+            <span class="meta">{{ entry["minutes"] }} min</span>
+            {% if entry["objective"] %}<p class="notes">Objective: {{ entry["objective"] }}</p>{% endif %}
+            {% if entry["notes"] %}<p class="notes">Notes: {{ entry["notes"] }}</p>{% endif %}
+            {% for name, label in fields %}
+            {% if entry[name] %}<p class="notes"><strong>{{ label }}:</strong> {{ entry[name] }}</p>{% endif %}
             {% endfor %}
-        </ul>
+            <details>
+                <summary>Reflect</summary>
+                <form method="post" action="{{ url_for('save_reflection', session_id=entry['id']) }}">
+                    {% for name, label in fields %}
+                    <label>{{ label }}
+                        <textarea name="{{ name }}" rows="2">{{ entry[name] or "" }}</textarea>
+                    </label>
+                    {% endfor %}
+                    <button type="submit">Save reflection</button>
+                </form>
+            </details>
+        </li>
         {% endfor %}
+    </ul>
     {% else %}
-        <p>Nothing logged yet. Start a session to fill your log!</p>
-    {% endif %}
+    <p>Nothing logged yet. Start a session to fill your journal!</p>
+    {% endfor %}
 </div>
 {% endblock %}
