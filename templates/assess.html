@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment - TechPath{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>{{ skill }} assessment</h1>
+  <p class="meta">A short check of recall. Practical work is still the best proof of skill.</p>
+
+  {% if score is not none %}
+  <h2>{{ score }} of {{ questions|length }} correct</h2>
+  <ul class="history">
+    {% for q in missed %}
+    <li><strong>{{ q[3] }}</strong><p class="notes">Answer: {{ q[4] }}. {{ q[7] }}</p></li>
+    {% endfor %}
+  </ul>
+  <a class="suggest-btn" href="{{ url_for('mentor') }}">Back to mentor</a>
+  {% else %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="skill" value="{{ skill }}">
+    {% for q, options in questions %}
+    <p><strong>{{ loop.index }}. {{ q[3] }}</strong></p>
+    {% for option in options %}
+    <p><label><input type="radio" name="{{ q[0] }}" value="{{ option }}" required style="width:auto"> {{ option }}</label></p>
+    {% endfor %}
+    {% endfor %}
+    <button type="submit">Submit answers</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

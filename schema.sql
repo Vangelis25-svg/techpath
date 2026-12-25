@@ -115,3 +115,11 @@ CREATE TABLE IF NOT EXISTS quiz_attempts (
     correct INTEGER NOT NULL,
     attempted_date TEXT NOT NULL DEFAULT (date('now'))
 );
+
+CREATE TABLE IF NOT EXISTS assessments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    skill TEXT NOT NULL,
+    score INTEGER NOT NULL,
+    total INTEGER NOT NULL,
+    taken_date TEXT NOT NULL DEFAULT (date('now'))
+);

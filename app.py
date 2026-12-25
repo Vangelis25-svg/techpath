@@ -1124,6 +1124,132 @@ def answer_question():
     return redirect(url_for("revise", answered=question[0], right=right))
 
 
+def get_learning_summary(connection):
+    recent = connection.execute(
+        """
+        SELECT skills.name AS skill, s.topic, s.minutes, s.difficult, s.questions
+        FROM learning_sessions AS s
+        JOIN skills ON s.skill_id = skills.id
+        ORDER BY s.id DESC
+        LIMIT 8
+        """
+    ).fetchall()
+
+    latest = {}
+    for row in connection.execute("SELECT question_key, correct FROM quiz_attempts ORDER BY id"):
+        latest[row["question_key"]] = row["correct"]
+    weak = [f"{q[1]}: {q[2]}" for q in QUESTIONS if latest.get(q[0]) == 0]
+
+    week_start = date.today() - timedelta(days=date.today().weekday())
+    quietest = connection.execute(
+        """
+        SELECT skills.name AS name, COALESCE(SUM(s.minutes), 0) AS minutes
+        FROM skills
+        LEFT JOIN learning_sessions AS s
+               ON s.skill_id = skills.id AND s.session_date >= ?
+        GROUP BY skills.id
+        ORDER BY minutes, skills.id
+        LIMIT 1
+        """,
+        (week_start.isoformat(),),
+    ).fetchone()
+
+    results = connection.execute(
+        "SELECT skill, score, total, taken_date FROM assessments ORDER BY id DESC LIMIT 4"
+    ).fetchall()
+    done = connection.execute(
+        "SELECT title FROM challenges WHERE status = 'Completed'"
+    ).fetchall()
+    goals = connection.execute("SELECT title FROM goals WHERE done = 0").fetchall()
+
+    return {
+        "recent": recent,
+        "weak": weak,
+        "quietest": quietest,
+        "results": results,
+        "challenges": [r["title"] for r in done],
+        "goals": [r["title"] for r in goals],
+    }
+
+
+@app.route("/mentor")
+def mentor():
+    connection = get_db_connection()
+    summary = get_learning_summary(connection)
+    connection.close()
+
+    # Recommendations come only from recorded activity.
+    advice = []
+    for topic in summary["weak"][:3]:
+        advice.append(f"Revisit {topic}. You missed its last quiz question.")
+    if summary["quietest"] and summary["recent"]:
+        q = summary["quietest"]
+        advice.append(f"{q['name']} has the least time this week ({q['minutes']} min).")
+    for row in summary["recent"]:
+        if row["questions"]:
+            advice.append(f"Answer your open question on {row['topic']}: {row['questions']}")
+            break
+
+    lines = [
+        "I am a beginner. Teach one idea at a time and let me try before giving answers.",
+        "",
+        "My recent study sessions:",
+    ]
+    for row in summary["recent"]:
+        line = f"- {row['skill']}: {row['topic']} ({row['minutes']} min)"
+        if row["difficult"]:
+            line += f". Found difficult: {row['difficult']}"
+        if row["questions"]:
+            line += f". Question: {row['questions']}"
+        lines.append(line)
+    if not summary["recent"]:
+        lines.append("- none yet")
+    if summary["weak"]:
+        lines.append("Quiz topics I got wrong: " + "; ".join(summary["weak"]))
+    for r in summary["results"]:
+        lines.append(f"Assessment: {r['skill']} {r['score']}/{r['total']} on {r['taken_date']}")
+    if summary["challenges"]:
+        lines.append("Challenges completed: " + ", ".join(summary["challenges"]))
+    if summary["goals"]:
+        lines.append("My goals: " + ", ".join(summary["goals"]))
+
+    skills = sorted({q[1] for q in QUESTIONS})
+    return render_template(
+        "mentor.html", advice=advice, context="\n".join(lines), skills=skills
+    )
+
+
+@app.route("/assess", methods=["GET", "POST"])
+def assess():
+    skill = request.values.get("skill", "")
+    questions = [q for q in QUESTIONS if q[1] == skill]
+    if not questions:
+        return redirect(url_for("mentor"))
+
+    score = None
+    missed = []
+    if request.method == "POST":
+        for q in questions:
+            if request.form.get(q[0]) != q[4]:
+                missed.append(q)
+        score = len(questions) - len(missed)
+        connection = get_db_connection()
+        connection.execute(
+            "INSERT INTO assessments (skill, score, total) VALUES (?, ?, ?)",
+            (skill, score, len(questions)),
+        )
+        connection.commit()
+        connection.close()
+
+    return render_template(
+        "assess.html",
+        skill=skill,
+        questions=[(q, question_options(q)) for q in questions],
+        score=score,
+        missed=missed,
+    )
+
+
 @app.route("/report")
 def report():
     connection = get_db_connection()

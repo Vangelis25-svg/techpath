@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Mentor - TechPath{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Mentor</h1>
+  <h2>Recommended for you</h2>
+  <ul class="history">
+    {% for item in advice %}
+    <li>{{ item }}</li>
+    {% else %}
+    <li>Study, quiz or journal a little and recommendations will appear.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Ask a mentor</h2>
+  <label>What do you need?
+    <select id="task">
+      <option value="Explain this topic simply, with an example: ">Explain a concept</option>
+      <option value="Give me one practice exercise, then wait for my attempt, on: ">Give me an exercise</option>
+      <option value="Review my code. Point out errors and ask me to fix them. Topic: ">Review my code</option>
+      <option value="Quiz me one question at a time on: ">Quiz me</option>
+      <option value="Suggest a small project for practising: ">Suggest a project</option>
+      <option value="Look at my learning record and tell me what to improve. Focus: ">Analyse my progress</option>
+    </select>
+  </label>
+  <label>Topic <input type="text" id="topic"></label>
+  <label>Code or extra details (optional) <textarea id="extra" rows="4"></textarea></label>
+  <label>Your prompt (you can edit it) <textarea id="prompt" rows="10"></textarea></label>
+  <button type="button" id="copy">Copy prompt</button>
+  <p><a href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a> and paste it there.</p>
+  <p class="meta">Don't paste passwords or secret keys into the code box.</p>
+  <textarea id="context" hidden>{{ context }}</textarea>
+</section>
+
+<section class="card">
+  <h2>Skill assessments</h2>
+  {% for s in skills %}
+  <p><a class="suggest-btn" href="{{ url_for('assess', skill=s) }}">{{ s }}</a></p>
+  {% endfor %}
+</section>
+<script src="{{ url_for('static', filename='js/mentor.js') }}"></script>
+{% endblock %}
