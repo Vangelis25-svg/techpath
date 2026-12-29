@@ -1,0 +1,13 @@
+TECHPATH PHASE 6: LEARNING ANALYTICS & PERFORMANCE INSIGHTS
+
+New analytics page: /analytics
+- Total study minutes and recorded sessions
+- Active days and average session length
+- Seven-day and 30-day activity summaries
+- Comparison with the previous seven days
+- Skill-by-skill time and session distribution
+- Goal completion and assignment submission counts
+- Evidence-based learning insights with no claims of mastery
+
+Navigation: Added Analytics to the main sidebar.
+Tests: tests/test_analytics.py

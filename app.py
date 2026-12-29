@@ -8,6 +8,7 @@ import sqlite3
 from ai.recommendations import build_learning_recommendation
 from ai.learning_intelligence import build_learning_profile
 from ai.adaptive_plan import build_adaptive_plan
+from ai.analytics import build_analytics
 from flask import Flask, render_template, request, redirect, url_for, session, send_file, jsonify
 from werkzeug.security import check_password_hash
 from quiz_bank import QUESTIONS
@@ -979,6 +980,21 @@ def adaptive_plan():
     connection.close()
     plan = build_adaptive_plan(skills, sessions, goals, assignments, reviews, sessions_per_week, session_minutes)
     return render_template("plan.html", plan=plan)
+
+
+@app.route("/analytics")
+def analytics():
+    connection = get_db_connection()
+    sessions = [dict(row) for row in connection.execute("""
+        SELECT skills.name AS skill, learning_sessions.minutes, learning_sessions.session_date
+        FROM learning_sessions JOIN skills ON skills.id = learning_sessions.skill_id
+        ORDER BY learning_sessions.session_date
+    """).fetchall()]
+    goals = connection.execute("SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN done = 1 THEN 1 ELSE 0 END), 0) AS done FROM goals").fetchone()
+    assignments = connection.execute("SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN status = 'Submitted' THEN 1 ELSE 0 END), 0) AS submitted FROM assignments").fetchone()
+    connection.close()
+    data = build_analytics(sessions, goals["total"], goals["done"], assignments["total"], assignments["submitted"])
+    return render_template("analytics.html", data=data)
 
 
 @app.route("/progress")

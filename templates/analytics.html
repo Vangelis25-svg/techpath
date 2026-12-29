@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Learning Analytics - TechPath{% endblock %}
+{% block content %}
+<style>
+.analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;margin:18px 0}
+.analytics-stat{padding:17px;border:1px solid var(--border,rgba(128,128,128,.2));border-radius:14px;background:var(--card-bg,rgba(128,128,128,.06));min-width:0}
+.analytics-stat span{display:block;font-size:.84rem;opacity:.72;margin-bottom:8px}.analytics-stat strong{font-size:1.55rem;line-height:1.2;overflow-wrap:anywhere}
+.analytics-chart{display:flex;align-items:end;gap:clamp(7px,2vw,18px);height:190px;padding:18px 8px 4px;border-bottom:1px solid var(--border,rgba(128,128,128,.25));margin-top:16px}
+.analytics-bar-wrap{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:7px;min-width:0}
+.analytics-bar{width:min(100%,42px);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#8b5cf6,#4f46e5);position:relative}
+.analytics-bar-value{font-size:.72rem;opacity:.8}.analytics-bar-label{font-size:.78rem;opacity:.75}
+.skill-row{margin:17px 0}.skill-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:7px}.skill-track{height:12px;border-radius:20px;background:rgba(128,128,128,.16);overflow:hidden}.skill-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#06b6d4,#6366f1)}
+.analytics-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}.analytics-card{min-width:0}.analytics-card h2{margin-top:0}.analytics-note{opacity:.7;font-size:.88rem}
+</style>
+<section class="card">
+  <h1>Learning Analytics</h1>
+  <p>Understand your learning activity using recorded evidence. Study time measures effort, not mastery.</p>
+  <div class="analytics-grid">
+    <div class="analytics-stat"><span>Total study time</span><strong>{{ data.total_minutes }} min</strong></div>
+    <div class="analytics-stat"><span>Sessions recorded</span><strong>{{ data.total_sessions }}</strong></div>
+    <div class="analytics-stat"><span>Last 7 days</span><strong>{{ data.weekly_minutes }} min</strong></div>
+    <div class="analytics-stat"><span>Active days this week</span><strong>{{ data.active_days_7 }}/7</strong></div>
+    <div class="analytics-stat"><span>Average session</span><strong>{{ data.average_minutes }} min</strong></div>
+    <div class="analytics-stat"><span>Last 30 days</span><strong>{{ data.monthly_minutes }} min</strong></div>
+  </div>
+</section>
+<div class="analytics-two">
+<section class="card analytics-card">
+  <h2>Weekly study activity</h2>
+  <p class="analytics-note">Minutes studied each day over the last seven days.</p>
+  {% set peak = data.daily_activity|map(attribute='minutes')|max if data.daily_activity else 0 %}
+  <div class="analytics-chart" role="img" aria-label="Bar chart of daily study minutes for the last seven days">
+  {% for day in data.daily_activity %}
+    <div class="analytics-bar-wrap" title="{{ day.date }}: {{ day.minutes }} minutes">
+      <span class="analytics-bar-value">{{ day.minutes }}</span>
+      <div class="analytics-bar" style="height:{{ (day.minutes / peak * 135)|round|int if peak else 3 }}px"></div>
+      <span class="analytics-bar-label">{{ day.label }}</span>
+    </div>
+  {% endfor %}
+  </div>
+</section>
+<section class="card analytics-card">
+  <h2>Weekly comparison</h2>
+  <div class="analytics-stat"><span>This 7-day period</span><strong>{{ data.weekly_minutes }} min</strong></div>
+  <div class="analytics-stat" style="margin-top:12px"><span>Previous 7-day period</span><strong>{{ data.previous_week_minutes }} min</strong></div>
+  {% if data.weekly_change is not none %}<p class="analytics-note">{{ data.weekly_change|abs }}% {% if data.weekly_change >= 0 %}increase{% else %}decrease{% endif %} in recorded study time.</p>{% else %}<p class="analytics-note">Not enough previous-week activity for a comparison.</p>{% endif %}
+</section>
+</div>
+<section class="card">
+  <h2>Time invested by skill</h2>
+  {% for skill in data.skills %}
+    <div class="skill-row">
+      <div class="skill-meta"><strong>{{ skill.skill }}</strong><span class="analytics-note">{{ skill.minutes }} min · {{ skill.sessions }} sessions</span></div>
+      <div class="skill-track" role="img" aria-label="{{ skill.skill }}: {{ skill.minutes }} minutes"><div class="skill-fill" style="width:{{ (skill.minutes / (data.total_minutes or 1) * 100)|round(1) }}%"></div></div>
+    </div>
+  {% else %}<p>No learning sessions recorded yet. Your skill chart will appear after you log a session.</p>{% endfor %}
+</section>
+<div class="analytics-two">
+<section class="card analytics-card">
+  <h2>Goals and assignments</h2>
+  <p>Goals completed: <strong>{{ data.goals_done }} / {{ data.goals_total }}</strong></p>
+  <p>Assignments submitted: <strong>{{ data.assignments_submitted }} / {{ data.assignments_total }}</strong></p>
+</section>
+<section class="card analytics-card">
+  <h2>Learning insights</h2>
+  <ul class="history">{% for insight in data.insights %}<li>{{ insight }}</li>{% endfor %}</ul>
+</section>
+</div>
+{% endblock %}
