@@ -1,0 +1,18 @@
+TECHPATH PHASE 4 - LEARNING INTELLIGENCE & PERSONALISATION
+
+Included:
+- ai/learning_intelligence.py: deterministic profile calculations from recorded study sessions.
+- AI Mentor overview now includes average session length, active study days, weekly and monthly recorded study time, leading skill, activity label, and data-confidence label.
+- AI Mentor interface displays the learning profile and explains that activity metrics do not measure understanding or mastery.
+- Six focused tests cover empty history, averages, date windows, invalid/future records, leading skill, and cautious wording.
+
+No database schema changes are required. Existing learning records are read only.
+Keep your instance/ database, .env, and venv folders unchanged.
+
+Test locally:
+  python -m unittest discover -s tests -v
+
+Then start:
+  python app.py
+
+Review AI Mentor > Review my progress.

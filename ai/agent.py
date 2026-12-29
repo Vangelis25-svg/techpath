@@ -1,31 +1,11 @@
 """Conservative, database-grounded TechPath progress agent."""
 from ai.progress_tools import get_learning_progress
+from ai.recommendations import build_learning_recommendation
 
 
 def _next_action(data):
-    if data["active_session"]:
-        active = data["active_session"]
-        return (f"Return to your active session: {active['topic']} ({active['skill']}).",
-                "Open the session timer.")
-    if data["overdue_assignments"]:
-        return (f"You have {data['overdue_assignments']} overdue assignment(s).",
-                "Open Academics and work on the earliest deadline.")
-    if data["due_reviews"]:
-        return (f"You have {data['due_reviews']} scheduled review(s) due.",
-                "Open Revision and complete one review.")
-    if data["open_goals"]:
-        return (f"You have {data['open_goals']} open learning goal(s).",
-                "Choose one goal and make a small amount of progress.")
-    if data["total_challenges"] > data["completed_challenges"]:
-        remaining = data["total_challenges"] - data["completed_challenges"]
-        return (f"You have {remaining} challenge(s) not yet completed.",
-                "Choose one challenge and attempt it.")
-    if data["total_lessons"] > data["completed_lessons"]:
-        remaining = data["total_lessons"] - data["completed_lessons"]
-        return (f"You have {remaining} lesson(s) not yet completed.",
-                "Continue one lesson in Learn.")
-    return ("No urgent pending item was identified from the records.",
-            "Start a focused study session and record what you learn.")
+    recommendation = build_learning_recommendation(data)["next_step"]
+    return recommendation["reason"], recommendation["action"]
 
 
 def format_progress_report(data):

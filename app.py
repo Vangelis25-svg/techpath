@@ -5,6 +5,8 @@ import os
 import random
 import secrets
 import sqlite3
+from ai.recommendations import build_learning_recommendation
+from ai.learning_intelligence import build_learning_profile
 from flask import Flask, render_template, request, redirect, url_for, session, send_file, jsonify
 from werkzeug.security import check_password_hash
 from quiz_bank import QUESTIONS
@@ -1437,18 +1439,40 @@ def mentor_manage():
             active = connection.execute(
                 "SELECT topic FROM active_session WHERE id = 1"
             ).fetchone()
-            if active:
-                next_step = {"title": "Return to your active session", "reason": f"Your session on {active['topic']} is still active.", "action": "Open the timer"}
-            elif overdue_assignments:
-                next_step = {"title": "Address an overdue assignment", "reason": f"You have {overdue_assignments} overdue assignment(s).", "action": "Open Academics"}
-            elif open_goals:
-                next_step = {"title": "Make progress on a learning goal", "reason": f"You have {open_goals} open goal(s).", "action": "Review your goals"}
-            elif pending_challenges:
-                next_step = {"title": "Attempt a learning challenge", "reason": f"You have {pending_challenges} challenge(s) not yet completed.", "action": "Open Challenges"}
-            elif pending_lessons:
-                next_step = {"title": "Continue a learning lesson", "reason": f"You have {pending_lessons} lesson(s) not yet completed.", "action": "Open Learn"}
-            else:
-                next_step = {"title": "Start a focused study session", "reason": "Keep your learning activity moving with a short, recorded session.", "action": "Open the timer"}
+            reviewed = {(row["session_id"], row["interval_days"])
+                        for row in connection.execute("SELECT session_id, interval_days FROM reviews")}
+            due_review_count = 0
+            for studied_row in connection.execute("SELECT id, session_date FROM learning_sessions"):
+                try:
+                    studied_date = date.fromisoformat(studied_row["session_date"][:10])
+                except (TypeError, ValueError):
+                    continue
+                for interval in (1, 3, 7, 14):
+                    if (date.today() - studied_date).days >= interval and (studied_row["id"], interval) not in reviewed:
+                        due_review_count += 1
+            profile_sessions = connection.execute("""
+                SELECT skills.name AS skill, learning_sessions.topic,
+                       learning_sessions.minutes, learning_sessions.session_date
+                FROM learning_sessions
+                JOIN skills ON skills.id = learning_sessions.skill_id
+                ORDER BY learning_sessions.session_date DESC, learning_sessions.id DESC
+            """).fetchall()
+            learning_profile = build_learning_profile([dict(row) for row in profile_sessions])
+
+            recommendation_data = {
+                "active_session": dict(active) if active else None,
+                "overdue_assignments": overdue_assignments,
+                "due_reviews": due_review_count,
+                "open_goals": open_goals,
+                "total_challenges": pending_challenges,
+                "completed_challenges": 0,
+                "total_lessons": pending_lessons,
+                "completed_lessons": 0,
+                "by_skill": [dict(row) for row in by_skill],
+                "recent": [dict(row) for row in recent],
+            }
+            recommendation = build_learning_recommendation(recommendation_data)
+            next_step = recommendation["next_step"]
             return jsonify(ok=True, overview={
                 "sessions": total["sessions"], "minutes": total["minutes"],
                 "by_skill": [dict(row) for row in by_skill],
@@ -1457,7 +1481,9 @@ def mentor_manage():
                 "counts": {"pending_lessons": pending_lessons, "pending_challenges": pending_challenges,
                            "pending_assignments": pending_assignments, "overdue_assignments": overdue_assignments,
                            "open_goals": open_goals},
-                "next_step": next_step
+                "next_step": next_step,
+                "insights": recommendation["insights"],
+                "learning_profile": learning_profile
             })
 
         if action == "log_session":

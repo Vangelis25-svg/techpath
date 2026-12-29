@@ -66,7 +66,23 @@
       const goals = document.createElement('ul');
       data.overview.goals.forEach(item => { const li = document.createElement('li'); li.textContent = `${item.done ? 'Completed' : 'In progress'}: ${item.title}`; goals.append(li); });
       if (!data.overview.goals.length) { const li = document.createElement('li'); li.textContent = 'No goals saved yet.'; goals.append(li); }
-      results.append(heading, totals, nextTitle, next, insightTitle, insightList, counts, list, recentTitle, recent, goalTitle, goals);
+      const profile = data.overview.learning_profile || {};
+      const profileTitle = document.createElement('h3'); profileTitle.textContent = 'Your learning profile';
+      const profileSummary = document.createElement('p');
+      profileSummary.textContent = `${profile.activity_label || 'Profile unavailable'} · ${profile.confidence || 'Limited data'}`;
+      const profileStats = document.createElement('p');
+      profileStats.textContent = `Average session: ${profile.average_session_minutes || 0} min · Active days this week: ${profile.active_days_last_7_days || 0} · Study time this week: ${profile.minutes_last_7_days || 0} min · Study time last 30 days: ${profile.minutes_last_30_days || 0} min`;
+      const profileInsights = document.createElement('ul');
+      (profile.insights || []).forEach(message => {
+        const li = document.createElement('li'); li.textContent = message; profileInsights.append(li);
+      });
+      if (!profileInsights.children.length) {
+        const li = document.createElement('li'); li.textContent = 'Record more sessions to build a useful learning profile.'; profileInsights.append(li);
+      }
+      const profileNote = document.createElement('p');
+      profileNote.className = 'meta';
+      profileNote.textContent = 'This profile describes recorded study activity. It does not measure intelligence, understanding or mastery.';
+      results.append(heading, totals, nextTitle, next, insightTitle, insightList, profileTitle, profileSummary, profileStats, profileInsights, profileNote, counts, list, recentTitle, recent, goalTitle, goals);
       status.textContent = 'Progress loaded from your TechPath database.';
     } catch (error) { status.textContent = error.message; }
   });
