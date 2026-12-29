@@ -1,0 +1,24 @@
+TECHPATH PHASE 5: ADAPTIVE LEARNING PLANS
+
+New functionality
+- Added a Study Plan page at /plan and a sidebar link.
+- Builds a flexible weekly sequence from open assignments, due reviews, open goals, and recent skill activity.
+- Suggests skills with less recorded activity first to encourage balanced practice.
+- Defaults to four sessions per week at 35 minutes each, matching the existing flexible learning rhythm.
+- Lets the user adjust sessions per week (1-7) and session length (10-180 minutes). Preferences are saved in the existing settings table.
+- The plan is regenerated from current records whenever the page is opened. It does not claim to know the user's available days or fixed timetable.
+
+Verification
+- 19 unit tests passed, including 5 new adaptive-plan tests.
+- app.py and ai/adaptive_plan.py passed Python bytecode compilation.
+- A Flask route/browser smoke test could not be run in the build environment because Flask is not installed there. Please verify /plan locally after installing the project's requirements.
+
+Install
+1. Back up your current TechPath folder.
+2. Extract this ZIP over your existing project, keeping the folder structure.
+3. Activate your project virtual environment and run:
+   python -m unittest discover -s tests -v
+4. Start the app with:
+   python app.py
+5. Open Study Plan from the sidebar, or visit /plan.
+6. Once verified locally, commit and push the changes, then confirm GitHub Actions and the live PythonAnywhere page.

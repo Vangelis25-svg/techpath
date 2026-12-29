@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Adaptive Study Plan - TechPath{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Adaptive Study Plan</h1>
+  <p>Your weekly learning sequence, built from your goals, deadlines, reviews and recorded study activity.</p>
+  <div class="stats-grid">
+    <div class="stat-card"><span>Weekly target</span><strong>{{ plan.weekly_target_minutes }} min</strong></div>
+    <div class="stat-card"><span>Study sessions</span><strong>{{ plan.sessions_per_week }}</strong></div>
+    <div class="stat-card"><span>Each session</span><strong>{{ plan.session_minutes }} min</strong></div>
+  </div>
+</section>
+<section class="card">
+  <h2>This week's sequence</h2>
+  <p class="meta">Complete these in any order that fits your week. TechPath will refresh the priorities as your records change.</p>
+  <ol class="history">
+    {% for item in plan.plan %}
+    <li>
+      <strong>Session {{ item.slot }}: {{ item.title }}</strong>
+      <p>{{ item.detail }}</p>
+      <span class="meta">{{ item.minutes }} minutes · {{ item.kind|title }}</span>
+      <p><a class="button" href="{{ item.url }}">Open activity</a></p>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="meta">{{ plan.evidence_note }}</p>
+</section>
+<section class="card">
+  <h2>Adjust your weekly target</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="sessions_per_week">Sessions per week</label>
+    <input id="sessions_per_week" name="sessions_per_week" type="number" min="1" max="7" value="{{ plan.sessions_per_week }}" required>
+    <label for="session_minutes">Minutes per session</label>
+    <input id="session_minutes" name="session_minutes" type="number" min="10" max="180" step="5" value="{{ plan.session_minutes }}" required>
+    <button type="submit">Update my plan</button>
+  </form>
+</section>
+{% endblock %}
