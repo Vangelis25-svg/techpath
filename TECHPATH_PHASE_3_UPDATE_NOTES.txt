@@ -1,0 +1,24 @@
+TECHPATH PHASE 3: INTELLIGENT LEARNING RECOMMENDATIONS
+
+Included:
+1. Adds ai/recommendations.py, a deterministic recommendation engine that
+   selects one next action using recorded active-session, overdue assignment,
+   due-review, study-recency, goal, challenge and lesson information.
+2. Adds learning-pattern insights when enough study time exists to identify
+   concentration in one skill or skills with no recorded study time.
+3. Integrates the recommendation engine into the AI Mentor's study-management
+   overview and displays its learning insights.
+4. Uses the same recommendation engine in the AI Mentor progress report.
+5. Adds six unit tests for recommendation priority and insight behaviour.
+
+IMPORTANT:
+- This update does not replace or migrate your personal database.
+- Keep your existing instance folder, .env file and virtual environment.
+- Apply the files from techpath_src to your existing TechPath project.
+- Run: python -m unittest discover -s tests -v
+- Then run the Flask app locally and test AI Mentor > Review my progress.
+- Deploy only after the local checks pass.
+
+Recommendations are rule-based and explain which recorded facts triggered them.
+They are guidance, not a measurement of mastery or a guarantee of academic
+performance.

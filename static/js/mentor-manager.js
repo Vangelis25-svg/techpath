@@ -41,6 +41,14 @@
       const nextTitle = document.createElement('h4'); nextTitle.textContent = 'Next best step';
       const next = document.createElement('p');
       next.textContent = `${data.overview.next_step.title}: ${data.overview.next_step.reason} ${data.overview.next_step.action}`;
+      const insightTitle = document.createElement('h4'); insightTitle.textContent = 'Learning insights';
+      const insightList = document.createElement('ul');
+      (data.overview.insights || []).forEach(message => {
+        const li = document.createElement('li'); li.textContent = message; insightList.append(li);
+      });
+      if (!insightList.children.length) {
+        const li = document.createElement('li'); li.textContent = 'Your recorded activity is balanced enough that no additional pattern needs attention right now.'; insightList.append(li);
+      }
       const counts = document.createElement('p');
       const c = data.overview.counts;
       counts.textContent = `Pending lessons: ${c.pending_lessons} · Open challenges: ${c.pending_challenges} · Unsubmitted assignments: ${c.pending_assignments} · Overdue assignments: ${c.overdue_assignments} · Open goals: ${c.open_goals}`;
@@ -58,7 +66,7 @@
       const goals = document.createElement('ul');
       data.overview.goals.forEach(item => { const li = document.createElement('li'); li.textContent = `${item.done ? 'Completed' : 'In progress'}: ${item.title}`; goals.append(li); });
       if (!data.overview.goals.length) { const li = document.createElement('li'); li.textContent = 'No goals saved yet.'; goals.append(li); }
-      results.append(heading, totals, nextTitle, next, counts, list, recentTitle, recent, goalTitle, goals);
+      results.append(heading, totals, nextTitle, next, insightTitle, insightList, counts, list, recentTitle, recent, goalTitle, goals);
       status.textContent = 'Progress loaded from your TechPath database.';
     } catch (error) { status.textContent = error.message; }
   });
