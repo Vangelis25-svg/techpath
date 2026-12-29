@@ -859,3 +859,14 @@ canvas { display: block; max-width: 100%; }
         overscroll-behavior-x: contain;
     }
 }
+
+/* Desktop content width refinement: centre the dashboard without changing mobile layout. */
+@media (min-width: 901px) {
+    main {
+        width: 100%;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+        min-width: 0;
+    }
+}
