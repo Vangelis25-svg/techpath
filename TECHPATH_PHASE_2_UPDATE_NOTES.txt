@@ -1,0 +1,27 @@
+TECHPATH PHASE 2 UPDATE
+
+This package builds on the latest dashboard update with the 3D cube restored.
+
+Included:
+1. Restores quiz_bank.py, which app.py imports for assessments and which was
+   missing from the previously supplied source archive.
+2. Reworks the AI progress reader to use a stable project-relative database
+   path and report study activity, skills, lessons, challenges, assignments,
+   goals, due reviews and any active timer.
+3. Makes progress reports deterministic and database-grounded. This prevents
+   a small local language model from inventing session counts or completion
+   claims when asked to analyse progress.
+4. Adds focused tests for the progress reader and report.
+
+IMPORTANT:
+- This package does not include your personal instance/techpath.db database.
+- Keep your existing database and make a backup before replacing files.
+- The existing timer already saves a completed session to learning_sessions
+  when Stop and Save is used. Pause/resume state is stored in active_session.
+- The dashboard's existing Next Best Step card and restored cube are retained.
+- Run tests from the project folder with: python -m unittest discover -s tests
+- Install the requirements in your active virtual environment before running
+  the Flask app.
+
+Replace the matching project files with the files in techpath_src. Do not
+replace or delete your instance folder, .env file, or virtual environment.

@@ -1,45 +1,75 @@
 {% extends "base.html" %}
-
-{% block title %}Mentor - TechPath{% endblock %}
-
+{% block title %}AI Mentor - TechPath{% endblock %}
 {% block content %}
 <section class="card">
-  <h1>Mentor</h1>
+  <h1>AI Mentor</h1>
+  <p>Your interactive learning companion. Choose what you want to learn, study one concept, then answer a question to check your understanding.</p>
   <h2>Recommended for you</h2>
   <ul class="history">
-    {% for item in advice %}
-    <li>{{ item }}</li>
-    {% else %}
-    <li>Study, quiz or journal a little and recommendations will appear.</li>
-    {% endfor %}
+    {% for item in advice %}<li>{{ item }}</li>
+    {% else %}<li>Your recommendations will grow as you record more learning activity.</li>{% endfor %}
   </ul>
 </section>
 
-<section class="card">
-  <h2>Ask a mentor</h2>
-  <label>What do you need?
-    <select id="task">
-      <option value="Explain this topic simply, with an example: ">Explain a concept</option>
-      <option value="Give me one practice exercise, then wait for my attempt, on: ">Give me an exercise</option>
-      <option value="Review my code. Point out errors and ask me to fix them. Topic: ">Review my code</option>
-      <option value="Quiz me one question at a time on: ">Quiz me</option>
-      <option value="Suggest a small project for practising: ">Suggest a project</option>
-      <option value="Look at my learning record and tell me what to improve. Focus: ">Analyse my progress</option>
-    </select>
-  </label>
-  <label>Topic <input type="text" id="topic"></label>
-  <label>Code or extra details (optional) <textarea id="extra" rows="4"></textarea></label>
-  <label>Your prompt (you can edit it) <textarea id="prompt" rows="10"></textarea></label>
-  <button type="button" id="copy">Copy prompt</button>
-  <p><a href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a> and paste it there.</p>
-  <p class="meta">Don't paste passwords or secret keys into the code box.</p>
-  <textarea id="context" hidden>{{ context }}</textarea>
+<section class="card" id="mentor-app" data-csrf="{{ csrf }}">
+  <h2>Start a learning session</h2>
+  {% if skills %}
+  <label for="mentor-skill">Skill</label>
+  <select id="mentor-skill">
+    {% for skill in skills %}<option value="{{ skill }}">{{ skill }}</option>{% endfor %}
+  </select>
+  <label for="mentor-topic">What do you want to learn?</label>
+  <input id="mentor-topic" type="text" placeholder="e.g. Python functions or network subnetting" maxlength="120">
+  <button type="button" id="mentor-start">Start lesson</button>
+  {% else %}
+  <p>Add a skill in TechPath before starting an AI lesson.</p>
+  {% endif %}
+  <p id="mentor-status" class="meta" role="status" aria-live="polite"></p>
+  <div id="mentor-lesson" hidden>
+    <hr>
+    <h3 id="lesson-concept"></h3>
+    <h4>Explanation</h4><p id="lesson-explanation"></p>
+    <h4>Example</h4><p id="lesson-example"></p>
+    <h4>Check your understanding</h4><p id="lesson-question"></p>
+    <label for="mentor-answer">Your answer</label>
+    <textarea id="mentor-answer" rows="4" placeholder="Explain your answer in your own words..."></textarea>
+    <button type="button" id="mentor-submit">Submit answer</button>
+    <div id="mentor-feedback" aria-live="polite"></div>
+    <button type="button" id="mentor-new" hidden>Start another lesson</button>
+  </div>
 </section>
+
+<section class="card" id="study-manager" data-csrf="{{ csrf }}">
+  <h2>Study management</h2>
+  <p>Use TechPath to record study you complete elsewhere, review your activity, and manage your goals.</p>
+  <div class="form-grid">
+    <label for="manager-skill">Skill</label>
+    <select id="manager-skill">{% for skill in skills %}<option value="{{ skill }}">{{ skill }}</option>{% endfor %}</select>
+    <label for="manager-topic">What did you study?</label>
+    <input id="manager-topic" maxlength="120" placeholder="e.g. Python loops, network security">
+    <label for="manager-minutes">Minutes studied</label>
+    <input id="manager-minutes" type="number" min="1" max="1440" value="30">
+    <label for="manager-notes">Notes (optional)</label>
+    <textarea id="manager-notes" rows="2" placeholder="What you covered or want to revisit"></textarea>
+    <button type="button" id="manager-log">Save study session</button>
+    <button type="button" id="manager-overview" class="secondary">Review my progress</button>
+  </div>
+  <hr>
+  <h3>Manage a goal</h3>
+  <label for="manager-goal">Goal</label>
+  <input id="manager-goal" maxlength="160" placeholder="e.g. Complete Python functions">
+  <label for="manager-date">Target date (optional)</label>
+  <input id="manager-date" type="date">
+  <button type="button" id="manager-add-goal">Save goal</button>
+  <div id="manager-status" class="meta" role="status" aria-live="polite"></div>
+  <div id="manager-results" aria-live="polite"></div>
+</section>
+<script src="{{ url_for('static', filename='js/mentor-manager.js') }}"></script>
 
 <section class="card">
   <h2>Skill assessments</h2>
-  {% for s in skills %}
-  <p><a class="suggest-btn" href="{{ url_for('assess', skill=s) }}">{{ s }}</a></p>
+  {% for skill in assessment_skills %}
+    <p><a class="suggest-btn" href="{{ url_for('assess', skill=skill) }}">Assess {{ skill }}</a></p>
   {% endfor %}
 </section>
 <script src="{{ url_for('static', filename='js/mentor.js') }}"></script>

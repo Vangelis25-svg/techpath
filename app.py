@@ -5,7 +5,7 @@ import os
 import random
 import secrets
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for, session, send_file
+from flask import Flask, render_template, request, redirect, url_for, session, send_file, jsonify
 from werkzeug.security import check_password_hash
 from quiz_bank import QUESTIONS
 
@@ -29,7 +29,7 @@ app.jinja_env.globals["csrf_token"] = csrf_token
 def check_csrf():
     if request.method != "POST":
         return
-    sent = request.form.get("csrf_token", "")
+    sent = request.form.get("csrf_token", "") or request.headers.get("X-CSRF-Token", "")
     expected = session.get("csrf_token", "")
     if not expected or not secrets.compare_digest(sent.encode(), expected.encode()):
         return "This form expired. Go back, refresh the page and try again.", 400
@@ -289,6 +289,90 @@ def home():
         (today.isoformat(), (today + timedelta(days=14)).isoformat()),
     ).fetchall()
 
+    # Dashboard command-centre summaries. These use recorded database facts only.
+    pending_lessons = connection.execute(
+        "SELECT COUNT(*) AS total FROM lessons WHERE completed_date IS NULL"
+    ).fetchone()["total"]
+    pending_challenges = connection.execute(
+        "SELECT COUNT(*) AS total FROM challenges WHERE status != 'Completed'"
+    ).fetchone()["total"]
+    pending_assignments = connection.execute(
+        "SELECT COUNT(*) AS total FROM assignments WHERE status != 'Submitted'"
+    ).fetchone()["total"]
+    active_session = connection.execute(
+        "SELECT topic, skill_id FROM active_session WHERE id = 1"
+    ).fetchone()
+    open_goals = connection.execute(
+        "SELECT COUNT(*) AS total FROM goals WHERE done = 0"
+    ).fetchone()["total"]
+
+    # Choose one practical next action using transparent priority rules.
+    next_step = {
+        "title": "Start a focused study session",
+        "reason": "No urgent pending item was found. A short session will keep your learning moving.",
+        "action": "Start studying",
+        "url": url_for("timer"),
+        "kind": "study",
+    }
+    if active_session:
+        next_step = {
+            "title": "Return to your active study session",
+            "reason": f"Your session on {active_session['topic']} is still active. Resume or finish it before starting another.",
+            "action": "Open session timer",
+            "url": url_for("timer"),
+            "kind": "active",
+        }
+    elif due_reviews:
+        review = due_reviews[0]
+        next_step = {
+            "title": f"Review {review['topic']}",
+            "reason": f"A scheduled review for {review['skill']} is due. Reviewing now helps reinforce what you studied.",
+            "action": "Open revision",
+            "url": url_for("revise"),
+            "kind": "review",
+        }
+    elif due_soon:
+        assignment = due_soon[0]
+        next_step = {
+            "title": f"Work on {assignment['title']}",
+            "reason": f"This assignment for {assignment['course_name']} is due {assignment['due_date']}.",
+            "action": "View academics",
+            "url": url_for("academics"),
+            "kind": "deadline",
+        }
+    elif pending_challenges:
+        next_step = {
+            "title": "Make progress on a challenge",
+            "reason": f"You have {pending_challenges} challenge(s) not yet completed. Pick one and make a small start.",
+            "action": "View challenges",
+            "url": url_for("challenges"),
+            "kind": "challenge",
+        }
+    elif pending_lessons:
+        next_step = {
+            "title": "Continue a learning lesson",
+            "reason": f"You have {pending_lessons} lesson(s) not yet completed.",
+            "action": "View lessons",
+            "url": url_for("learn"),
+            "kind": "lesson",
+        }
+    elif not studied_today:
+        next_step = {
+            "title": "Log today's first study session",
+            "reason": "No study session has been recorded today. Even a short session counts.",
+            "action": "Start a session",
+            "url": url_for("timer"),
+            "kind": "study",
+        }
+
+    dashboard_counts = {
+        "pending_lessons": pending_lessons,
+        "pending_challenges": pending_challenges,
+        "pending_assignments": pending_assignments,
+        "open_goals": open_goals,
+        "due_reviews": len(due_reviews),
+    }
+
     connection.close()
     return render_template(
         "home.html",
@@ -312,6 +396,8 @@ def home():
         due_reviews=due_reviews,
         due_soon=due_soon,
         scholarship_soon=scholarship_soon,
+        next_step=next_step,
+        dashboard_counts=dashboard_counts,
     )
    
 @app.route("/log", methods=["GET", "POST"])
@@ -1213,10 +1299,203 @@ def mentor():
     if summary["goals"]:
         lines.append("My goals: " + ", ".join(summary["goals"]))
 
-    skills = sorted({q[1] for q in QUESTIONS})
+    connection = get_db_connection()
+    skills = [row["name"] for row in connection.execute(
+        "SELECT name FROM skills ORDER BY name"
+    ).fetchall()]
+    connection.close()
     return render_template(
-        "mentor.html", advice=advice, context="\n".join(lines), skills=skills
+        "mentor.html", advice=advice, context="\n".join(lines), skills=skills,
+        assessment_skills=sorted({q[1] for q in QUESTIONS}), csrf=csrf_token()
     )
+
+
+@app.route("/api/mentor/start", methods=["POST"])
+def mentor_start():
+    from ai.tutor import create_lesson
+
+    data = request.get_json(silent=True) or {}
+    skill = (data.get("skill") or "").strip()
+    topic = (data.get("topic") or "").strip()
+    if not skill or not topic:
+        return jsonify(ok=False, error="Choose a skill and enter a topic."), 400
+
+    connection = get_db_connection()
+    skill_row = connection.execute(
+        "SELECT id FROM skills WHERE name = ?", (skill,)
+    ).fetchone()
+    connection.close()
+    if not skill_row:
+        return jsonify(ok=False, error="That skill was not found in your TechPath records."), 404
+
+    try:
+        lesson = create_lesson(f"{skill}: {topic}")
+    except Exception as error:
+        app.logger.exception("AI lesson generation failed")
+        return jsonify(ok=False, error=str(error)), 503
+
+    session["mentor_lesson"] = lesson
+    session["mentor_skill_id"] = skill_row["id"]
+    session["mentor_skill"] = skill
+    session["mentor_topic"] = topic
+    session["mentor_started"] = time.time()
+    session["mentor_accepted"] = False
+    return jsonify(ok=True, lesson={
+        "concept": lesson["concept"], "explanation": lesson["explanation"],
+        "example": lesson["example"], "question": lesson["question"]
+    })
+
+
+@app.route("/api/mentor/answer", methods=["POST"])
+def mentor_answer():
+    from ai.tutor import evaluate_answer
+
+    lesson = session.get("mentor_lesson")
+    if not lesson:
+        return jsonify(ok=False, error="Start a lesson before submitting an answer."), 400
+    if session.get("mentor_accepted"):
+        return jsonify(ok=False, error="This lesson is complete. Start another lesson."), 400
+    data = request.get_json(silent=True) or {}
+    answer = (data.get("answer") or "").strip()
+    if not answer:
+        return jsonify(ok=False, error="Write an answer first."), 400
+
+    try:
+        result = evaluate_answer(lesson, answer)
+    except Exception as error:
+        app.logger.exception("AI answer evaluation failed")
+        return jsonify(ok=False, error=str(error)), 503
+
+    if result.get("accepted"):
+        session["mentor_accepted"] = True
+        elapsed = max(1, int((time.time() - session.get("mentor_started", time.time())) / 60))
+        connection = get_db_connection()
+        connection.execute(
+            "INSERT INTO learning_sessions (skill_id, topic, minutes, notes) VALUES (?, ?, ?, ?)",
+            (session.get("mentor_skill_id"), session.get("mentor_topic", lesson.get("concept", "AI Tutor")),
+             elapsed, "Completed AI Mentor lesson: " + lesson.get("concept", ""))
+        )
+        connection.commit()
+        connection.close()
+
+    return jsonify(ok=True, evaluation={
+        "result": result.get("result", "UNCERTAIN"),
+        "feedback": result.get("feedback", "Try again."),
+        "evidence": result.get("evidence", ""),
+        "hint": result.get("hint", ""),
+        "accepted": bool(result.get("accepted"))
+    })
+
+
+@app.route("/api/mentor/reset", methods=["POST"])
+def mentor_reset():
+    for key in ("mentor_lesson", "mentor_skill_id", "mentor_skill", "mentor_topic",
+                "mentor_started", "mentor_accepted"):
+        session.pop(key, None)
+    return jsonify(ok=True)
+
+
+@app.route("/api/mentor/manage", methods=["POST"])
+def mentor_manage():
+    """Deterministic study-management actions for the TechPath AI Mentor."""
+    data = request.get_json(silent=True) or {}
+    action = (data.get("action") or "").strip().lower()
+    connection = get_db_connection()
+    try:
+        if action == "overview":
+            total = connection.execute(
+                "SELECT COUNT(*) AS sessions, COALESCE(SUM(minutes), 0) AS minutes FROM learning_sessions"
+            ).fetchone()
+            by_skill = connection.execute("""
+                SELECT skills.name AS skill, COUNT(learning_sessions.id) AS sessions,
+                       COALESCE(SUM(learning_sessions.minutes), 0) AS minutes
+                FROM skills LEFT JOIN learning_sessions ON learning_sessions.skill_id = skills.id
+                GROUP BY skills.id, skills.name ORDER BY minutes DESC, skills.name
+            """).fetchall()
+            recent = connection.execute("""
+                SELECT skills.name AS skill, learning_sessions.topic, learning_sessions.minutes,
+                       learning_sessions.session_date
+                FROM learning_sessions JOIN skills ON skills.id = learning_sessions.skill_id
+                ORDER BY learning_sessions.id DESC LIMIT 5
+            """).fetchall()
+            goals = connection.execute("SELECT title, done, target_date FROM goals ORDER BY done, id DESC LIMIT 10").fetchall()
+            pending_lessons = connection.execute(
+                "SELECT COUNT(*) FROM lessons WHERE completed_date IS NULL"
+            ).fetchone()[0]
+            pending_challenges = connection.execute(
+                "SELECT COUNT(*) FROM challenges WHERE status != 'Completed'"
+            ).fetchone()[0]
+            pending_assignments = connection.execute(
+                "SELECT COUNT(*) FROM assignments WHERE status != 'Submitted'"
+            ).fetchone()[0]
+            overdue_assignments = connection.execute(
+                "SELECT COUNT(*) FROM assignments WHERE status != 'Submitted' AND due_date IS NOT NULL AND due_date < date('now')"
+            ).fetchone()[0]
+            open_goals = connection.execute(
+                "SELECT COUNT(*) FROM goals WHERE done = 0"
+            ).fetchone()[0]
+            active = connection.execute(
+                "SELECT topic FROM active_session WHERE id = 1"
+            ).fetchone()
+            if active:
+                next_step = {"title": "Return to your active session", "reason": f"Your session on {active['topic']} is still active.", "action": "Open the timer"}
+            elif overdue_assignments:
+                next_step = {"title": "Address an overdue assignment", "reason": f"You have {overdue_assignments} overdue assignment(s).", "action": "Open Academics"}
+            elif open_goals:
+                next_step = {"title": "Make progress on a learning goal", "reason": f"You have {open_goals} open goal(s).", "action": "Review your goals"}
+            elif pending_challenges:
+                next_step = {"title": "Attempt a learning challenge", "reason": f"You have {pending_challenges} challenge(s) not yet completed.", "action": "Open Challenges"}
+            elif pending_lessons:
+                next_step = {"title": "Continue a learning lesson", "reason": f"You have {pending_lessons} lesson(s) not yet completed.", "action": "Open Learn"}
+            else:
+                next_step = {"title": "Start a focused study session", "reason": "Keep your learning activity moving with a short, recorded session.", "action": "Open the timer"}
+            return jsonify(ok=True, overview={
+                "sessions": total["sessions"], "minutes": total["minutes"],
+                "by_skill": [dict(row) for row in by_skill],
+                "recent": [dict(row) for row in recent],
+                "goals": [dict(row) for row in goals],
+                "counts": {"pending_lessons": pending_lessons, "pending_challenges": pending_challenges,
+                           "pending_assignments": pending_assignments, "overdue_assignments": overdue_assignments,
+                           "open_goals": open_goals},
+                "next_step": next_step
+            })
+
+        if action == "log_session":
+            skill = (data.get("skill") or "").strip()
+            topic = (data.get("topic") or "").strip()
+            notes = (data.get("notes") or "").strip()
+            try:
+                minutes = int(data.get("minutes", 0))
+            except (TypeError, ValueError):
+                minutes = 0
+            if not skill or not topic or not 1 <= minutes <= 1440:
+                return jsonify(ok=False, error="Choose a skill, enter a topic, and enter study time from 1 to 1440 minutes."), 400
+            skill_row = connection.execute("SELECT id FROM skills WHERE name = ?", (skill,)).fetchone()
+            if not skill_row:
+                return jsonify(ok=False, error="That skill is not in your TechPath skill list."), 404
+            connection.execute(
+                "INSERT INTO learning_sessions (skill_id, topic, minutes, notes) VALUES (?, ?, ?, ?)",
+                (skill_row["id"], topic, minutes, notes)
+            )
+            connection.commit()
+            return jsonify(ok=True, message=f"Saved {minutes} minutes of {skill} study: {topic}.")
+
+        if action == "goals":
+            goals = connection.execute("SELECT id, title, target_date, done, notes FROM goals ORDER BY done, id DESC").fetchall()
+            return jsonify(ok=True, goals=[dict(row) for row in goals])
+
+        if action == "create_goal":
+            title = (data.get("title") or "").strip()
+            target_date = (data.get("target_date") or "").strip() or None
+            if not title:
+                return jsonify(ok=False, error="Enter a goal title."), 400
+            connection.execute("INSERT INTO goals (title, target_date) VALUES (?, ?)", (title, target_date))
+            connection.commit()
+            return jsonify(ok=True, message="Goal saved to TechPath.")
+
+        return jsonify(ok=False, error="Choose a supported study-management action."), 400
+    finally:
+        connection.close()
 
 
 @app.route("/assess", methods=["GET", "POST"])

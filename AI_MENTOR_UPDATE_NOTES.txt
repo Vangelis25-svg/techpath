@@ -1,0 +1,20 @@
+TECHPATH AI MENTOR UPDATE
+
+Files changed:
+- app.py: added JSON API routes for starting lessons, evaluating answers, and resetting a lesson; added CSRF header support.
+- templates/mentor.html: replaced prompt-copying interface with an interactive lesson UI.
+- static/js/mentor.js: handles lesson generation, answer submission, feedback, and starting another lesson.
+
+LOCAL DEVELOPMENT REQUIREMENTS
+1. Ollama must be installed and running on the same computer as the Flask app.
+2. The model used by ai/ollama_client.py is qwen2.5:1.5b. Confirm it exists with: ollama list
+3. Start the Flask app locally from the project root so instance/techpath.db resolves correctly.
+
+IMPORTANT HOSTING LIMITATION
+The current Ollama URL is 127.0.0.1:11434. This works only when Flask and Ollama run on the same computer. It will NOT work from the PythonAnywhere-hosted TechPath website. Do not deploy this local-Ollama configuration expecting the live site to reach your laptop. A cloud AI provider adapter (such as OpenAI, when you are ready) is required for live hosting.
+
+LESSON LOGGING
+A learning_sessions row is created when the tutor accepts an answer. Time is recorded as at least one minute. Incomplete lessons are not logged as completed sessions.
+
+VALIDATION
+Python syntax compilation passed for app.py and all ai/*.py files. Full Flask runtime tests could not be run in this environment because Flask is not installed here.

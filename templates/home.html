@@ -14,6 +14,19 @@
         <div class="face bottom">AI</div>
     </div>
 </div>
+    <section class="card suggest-card" aria-labelledby="next-step-heading">
+      <p class="suggest-label">YOUR NEXT BEST STEP</p>
+      <h2 class="suggest-title" id="next-step-heading">{{ next_step.title }}</h2>
+      <p class="suggest-note">{{ next_step.reason }}</p>
+      <a class="suggest-btn" href="{{ next_step.url }}">{{ next_step.action }}</a>
+    </section>
+    <div class="stats" aria-label="Learning overview">
+      <div class="stat"><span class="stat-number">{{ stats["total_sessions"] }}</span><span class="stat-label">Study sessions</span></div>
+      <div class="stat"><span class="stat-number">{{ stats["total_minutes"] }}</span><span class="stat-label">Total minutes</span></div>
+      <div class="stat"><span class="stat-number">{{ dashboard_counts["pending_lessons"] }}</span><span class="stat-label">Pending lessons</span></div>
+      <div class="stat"><span class="stat-number">{{ dashboard_counts["pending_challenges"] }}</span><span class="stat-label">Open challenges</span></div>
+    </div>
+    <p class="meta">{{ dashboard_counts["due_reviews"] }} revision(s) due · {{ dashboard_counts["pending_assignments"] }} pending assignment(s) · {{ dashboard_counts["open_goals"] }} open goal(s)</p>
 <div class="level-card">
     <div class="level-top">
         <span class="level-badge">LV {{ level["level"] }}</span>
