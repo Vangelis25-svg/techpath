@@ -7,6 +7,7 @@ import secrets
 import sqlite3
 from ai.recommendations import build_learning_recommendation
 from ai.learning_intelligence import build_learning_profile
+from ai.adaptive_plan import build_adaptive_plan
 from flask import Flask, render_template, request, redirect, url_for, session, send_file, jsonify
 from werkzeug.security import check_password_hash
 from quiz_bank import QUESTIONS
@@ -947,6 +948,38 @@ def delete_goal(goal_id):
     connection.commit()
     connection.close()
     return redirect(url_for("goals"))
+
+@app.route("/plan", methods=["GET", "POST"])
+def adaptive_plan():
+    connection = get_db_connection()
+    if request.method == "POST":
+        sessions_per_week = request.form.get("sessions_per_week", type=int) or 4
+        session_minutes = request.form.get("session_minutes", type=int) or 35
+        sessions_per_week = max(1, min(7, sessions_per_week))
+        session_minutes = max(10, min(180, session_minutes))
+        connection.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", ("plan_sessions_per_week", str(sessions_per_week)))
+        connection.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", ("plan_session_minutes", str(session_minutes)))
+        connection.commit()
+        connection.close()
+        return redirect(url_for("adaptive_plan"))
+
+    settings = {row["key"]: row["value"] for row in connection.execute("SELECT key, value FROM settings WHERE key IN ('plan_sessions_per_week', 'plan_session_minutes')").fetchall()}
+    sessions_per_week = int(settings.get("plan_sessions_per_week", 4))
+    session_minutes = int(settings.get("plan_session_minutes", 35))
+    skills = [dict(row) for row in connection.execute("SELECT id, name FROM skills ORDER BY name").fetchall()]
+    sessions = [dict(row) for row in connection.execute("""SELECT skills.name AS skill, learning_sessions.topic, learning_sessions.minutes, learning_sessions.session_date
+        FROM learning_sessions JOIN skills ON skills.id = learning_sessions.skill_id
+        WHERE learning_sessions.session_date >= date('now', '-30 days') ORDER BY learning_sessions.session_date DESC""").fetchall()]
+    goals = [dict(row) for row in connection.execute("SELECT title, notes, target_date FROM goals WHERE done = 0 ORDER BY target_date IS NULL, target_date").fetchall()]
+    assignments = [dict(row) for row in connection.execute("""SELECT assignments.title, assignments.due_date, courses.name AS course_name FROM assignments
+        JOIN courses ON courses.id = assignments.course_id WHERE assignments.status != 'Submitted'
+        ORDER BY assignments.due_date IS NULL, assignments.due_date LIMIT 20""").fetchall()]
+    reviews = [dict(row) for row in connection.execute("""SELECT learning_sessions.topic FROM reviews JOIN learning_sessions ON learning_sessions.id = reviews.session_id
+        WHERE date(learning_sessions.session_date, '+' || reviews.interval_days || ' days') <= date('now') ORDER BY learning_sessions.session_date LIMIT 20""").fetchall()]
+    connection.close()
+    plan = build_adaptive_plan(skills, sessions, goals, assignments, reviews, sessions_per_week, session_minutes)
+    return render_template("plan.html", plan=plan)
+
 
 @app.route("/progress")
 def progress():
