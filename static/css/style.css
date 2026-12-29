@@ -796,3 +796,66 @@ main {
 .heat-1 { background: rgba(34, 211, 238, 0.35); }
 .heat-2 { background: rgba(34, 211, 238, 0.65); }
 .heat-3 { background: var(--cyan); }
+
+/* TechPath responsive layout correction */
+*, *::before, *::after { box-sizing: border-box; }
+html { width: 100%; max-width: 100%; overflow-x: hidden; }
+body { width: 100%; max-width: 100%; overflow-x: hidden; }
+main { width: 100%; max-width: 100%; min-width: 0; }
+.card, .level-card, .suggest-card, .goal-card, .reminder-card, .review-card {
+    min-width: 0;
+    max-width: 100%;
+}
+.stats { min-width: 0; }
+.stat { min-width: 0; overflow-wrap: anywhere; }
+.stat-label { display: block; line-height: 1.35; overflow-wrap: anywhere; }
+canvas { display: block; max-width: 100%; }
+
+@media (max-width: 600px) {
+    body {
+        padding: 0.65rem;
+        padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+        font-size: 1rem;
+    }
+    main { padding: 0; margin: 0; }
+    main > .card {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: 0.9rem;
+        border-radius: 18px;
+    }
+    .card:hover { transform: none; }
+    h1 { font-size: clamp(1.35rem, 6vw, 1.9rem); overflow-wrap: anywhere; }
+    h2 { font-size: clamp(1.1rem, 5vw, 1.45rem); overflow-wrap: anywhere; }
+    p, li, .meta, .suggest-note { overflow-wrap: anywhere; }
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+        width: 100%;
+    }
+    .stat {
+        width: 100%;
+        padding: 0.75rem 0.45rem;
+        border-radius: 12px;
+    }
+    .stat-number { font-size: clamp(1.35rem, 7vw, 1.8rem); }
+    .stat-label { font-size: 0.68rem; letter-spacing: 0.06em; }
+    .level-top { flex-wrap: wrap; align-items: flex-start; gap: 0.5rem; }
+    .level-title { min-width: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+    .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; }
+    .day { min-width: 0; padding: 0.45rem 0.1rem; font-size: 0.68rem; }
+    .day.today::after { font-size: 0.48rem; letter-spacing: 0; }
+    .cube-scene { margin: 1.25rem auto; transform: scale(0.72); transform-origin: center; }
+    .suggest-btn { max-width: 100%; white-space: normal; text-align: center; padding: 0.65rem 1rem; }
+    .skill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sidebar {
+        left: 8px;
+        right: 8px;
+        width: auto;
+        max-width: calc(100vw - 16px);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+    }
+}
