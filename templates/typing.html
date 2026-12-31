@@ -51,6 +51,8 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script>
 
+const inkColor = getComputedStyle(document.body).color;
+
 new Chart(document.getElementById("typingChart"), {
         type: "line",
         data: {
@@ -76,12 +78,12 @@ new Chart(document.getElementById("typingChart"), {
             ]
         },
         options: {
-            plugins: { legend: { labels: { color: "#e6ecff" } } },
+            plugins: { legend: { labels: { color: inkColor } } },
             scales: {
-                x: { ticks: { color: "#e6ecff" }, grid: { display: false } },
+                x: { ticks: { color: inkColor }, grid: { display: false } },
                 y: {
                     beginAtZero: true,
-                    ticks: { color: "#e6ecff" },
+                    ticks: { color: inkColor },
                     grid: { color: "rgba(255, 255, 255, 0.08)" }
                 }
             }

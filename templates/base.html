@@ -7,12 +7,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Chakra+Petch:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <link
       rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}"
+      href="{{ url_for('static', filename='css/style.css') }}?v=20261231-iphone"
     />
     <link
       rel="manifest"
@@ -32,28 +32,38 @@
   <body>
     <div id="cursor-glow"></div>
     <canvas id="particles"></canvas>
-       <aside class="sidebar">
+    {% if request.endpoint != 'login' %}
+    <nav class="sidebar" id="sidebar" aria-label="Main">
       <span class="brand">TechPath</span>
-      <a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}"><span class="icon">🏠</span><span class="label">Dashboard</span></a>
-      <a href="{{ url_for('timer') }}" class="{% if request.endpoint == 'timer' %}active{% endif %}"><span class="icon">⏱️</span><span class="label">Start</span></a>
-      <a href="{{ url_for('log_session') }}" class="{% if request.endpoint == 'log_session' %}active{% endif %}"><span class="icon">📝</span><span class="label">Log session</span></a>
-      <a href="{{ url_for('learn') }}" class="{% if request.endpoint == 'learn' %}active{% endif %}"><span class="icon">🧭</span><span class="label">Learn</span></a>
-      <a href="{{ url_for('challenges') }}" class="{% if request.endpoint == 'challenges' %}active{% endif %}"><span class="icon">⚔️</span><span class="label">Challenges</span></a>
-      <a href="{{ url_for('revise') }}" class="{% if request.endpoint == 'revise' %}active{% endif %}"><span class="icon">🧠</span><span class="label">Revise</span></a>
-      <a href="{{ url_for('mentor') }}" class="{% if request.endpoint in ('mentor', 'assess') %}active{% endif %}"><span class="icon">🤖</span><span class="label">Mentor</span></a>
-      <a href="{{ url_for('history') }}" class="{% if request.endpoint == 'history' %}active{% endif %}"><span class="icon">📜</span><span class="label">History</span></a>
-      <a href="{{ url_for('typing_page') }}" class="{% if request.endpoint == 'typing_page' %}active{% endif %}"><span class="icon">⌨️</span><span class="label">Typing</span></a>
-      <a href="{{ url_for('scholarships') }}" class="{% if request.endpoint == 'scholarships' %}active{% endif %}"><span class="icon">🎓</span><span class="label">Scholarships</span></a>
-      <a href="{{ url_for('adaptive_plan') }}" class="{% if request.endpoint == 'adaptive_plan' %}active{% endif %}"><span class="icon">🗓️</span><span class="label">Study Plan</span></a>
-      <a href="{{ url_for('progress') }}" class="{% if request.endpoint == 'progress' %}active{% endif %}"><span class="icon">📈</span><span class="label">Progress</span></a>
-      <a href="{{ url_for('report') }}" class="{% if request.endpoint == 'report' %}active{% endif %}"><span class="icon">📊</span><span class="label">Report</span></a>
-      <a href="{{ url_for('projects') }}" class="{% if request.endpoint == 'projects' %}active{% endif %}"><span class="icon">🛠️</span><span class="label">Projects</span></a>
-      <a href="{{ url_for('goals') }}" class="{% if request.endpoint == 'goals' %}active{% endif %}"><span class="icon">🎯</span><span class="label">Goals</span></a>
-      <a href="{{ url_for('journal') }}" class="{% if request.endpoint == 'journal' %}active{% endif %}"><span class="icon">📖</span><span class="label">Journal</span></a>
-      <div class="spacer"></div>
-      <button id="theme-toggle" type="button">Theme</button>
-      {% if session.get("logged_in") %}<a href="{{ url_for('logout') }}"><span class="icon">🚪</span><span class="label">Logout</span></a>{% endif %}
-    </aside>
+      <div class="nav-list">
+        <p class="nav-group">Study</p>
+        <a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %} primary"><span class="icon" aria-hidden="true">🏠</span><span class="label">Home</span></a>
+        <a href="{{ url_for('timer') }}" class="{% if request.endpoint == 'timer' %}active{% endif %} primary"><span class="icon" aria-hidden="true">⏱️</span><span class="label">Timer</span></a>
+        <a href="{{ url_for('learn') }}" class="{% if request.endpoint == 'learn' %}active{% endif %} primary"><span class="icon" aria-hidden="true">🧭</span><span class="label">Learn</span></a>
+        <a href="{{ url_for('revise') }}" class="{% if request.endpoint == 'revise' %}active{% endif %} primary"><span class="icon" aria-hidden="true">🧠</span><span class="label">Revise</span></a>
+        <a href="{{ url_for('log_session') }}" class="{% if request.endpoint == 'log_session' %}active{% endif %}"><span class="icon" aria-hidden="true">📝</span><span class="label">Log session</span></a>
+        <a href="{{ url_for('challenges') }}" class="{% if request.endpoint == 'challenges' %}active{% endif %}"><span class="icon" aria-hidden="true">⚔️</span><span class="label">Challenges</span></a>
+        <a href="{{ url_for('mentor') }}" class="{% if request.endpoint in ('mentor', 'assess') %}active{% endif %}"><span class="icon" aria-hidden="true">🤖</span><span class="label">Mentor</span></a>
+        <p class="nav-group">Track</p>
+        <a href="{{ url_for('history') }}" class="{% if request.endpoint == 'history' %}active{% endif %}"><span class="icon" aria-hidden="true">📜</span><span class="label">History</span></a>
+        <a href="{{ url_for('journal') }}" class="{% if request.endpoint == 'journal' %}active{% endif %}"><span class="icon" aria-hidden="true">📖</span><span class="label">Journal</span></a>
+        <a href="{{ url_for('progress') }}" class="{% if request.endpoint == 'progress' %}active{% endif %}"><span class="icon" aria-hidden="true">📈</span><span class="label">Progress</span></a>
+        <a href="{{ url_for('analytics') }}" class="{% if request.endpoint == 'analytics' %}active{% endif %}"><span class="icon" aria-hidden="true">📊</span><span class="label">Analytics</span></a>
+        <a href="{{ url_for('report') }}" class="{% if request.endpoint == 'report' %}active{% endif %}"><span class="icon" aria-hidden="true">🧾</span><span class="label">Report</span></a>
+        <a href="{{ url_for('typing_page') }}" class="{% if request.endpoint == 'typing_page' %}active{% endif %}"><span class="icon" aria-hidden="true">⌨️</span><span class="label">Typing</span></a>
+        <p class="nav-group">Plan</p>
+        <a href="{{ url_for('adaptive_plan') }}" class="{% if request.endpoint == 'adaptive_plan' %}active{% endif %}"><span class="icon" aria-hidden="true">🗓️</span><span class="label">Study plan</span></a>
+        <a href="{{ url_for('goals') }}" class="{% if request.endpoint == 'goals' %}active{% endif %}"><span class="icon" aria-hidden="true">🎯</span><span class="label">Goals</span></a>
+        <a href="{{ url_for('projects') }}" class="{% if request.endpoint == 'projects' %}active{% endif %}"><span class="icon" aria-hidden="true">🛠️</span><span class="label">Projects</span></a>
+        <a href="{{ url_for('scholarships') }}" class="{% if request.endpoint == 'scholarships' %}active{% endif %}"><span class="icon" aria-hidden="true">🎓</span><span class="label">Scholarships</span></a>
+        <div class="nav-tools">
+          <button id="theme-toggle" type="button" class="ghost">Light / dark</button>
+          {% if session.get("logged_in") %}<a href="{{ url_for('logout') }}"><span class="icon" aria-hidden="true">🚪</span><span class="label">Log out</span></a>{% endif %}
+        </div>
+      </div>
+      <button id="more-toggle" type="button" aria-expanded="false"><span class="icon" aria-hidden="true">☰</span><span class="label">More</span></button>
+    </nav>
+    {% endif %}
         {% if running and request.endpoint != 'timer' %}
     <div id="mini-timer">
       <a href="{{ url_for('timer') }}">{{ running["skill_name"] }}: {{ running["topic"] }}</a>
@@ -83,5 +93,6 @@
     <script src="{{ url_for('static', filename='js/glow.js') }}"></script>
     <script src="{{ url_for('static', filename='js/particles.js') }}"></script>
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/nav.js') }}"></script>
   </body>
 </html>

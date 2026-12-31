@@ -1,175 +1,176 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="card">
-    <h1><span id="greeting">Welcome</span>, {{ name }}</h1>
-    <p id="focus" class="focus"></p>
-    <div class="cube-scene">
-    <div class="cube">
-        <div class="face front">PY</div>
-        <div class="face back">NET</div>
-        <div class="face right">SEC</div>
-        <div class="face left">WEB</div>
-        <div class="face top">TYPE</div>
-        <div class="face bottom">AI</div>
+<div class="dashboard">
+
+  <header class="hero">
+    <div>
+      <h1><span id="greeting">Welcome</span>, {{ name }}</h1>
+      <p id="focus" class="focus"></p>
     </div>
-</div>
-    <section class="card suggest-card" aria-labelledby="next-step-heading">
-      <p class="suggest-label">YOUR NEXT BEST STEP</p>
-      <h2 class="suggest-title" id="next-step-heading">{{ next_step.title }}</h2>
-      <p class="suggest-note">{{ next_step.reason }}</p>
+    <div class="cube-scene" aria-hidden="true">
+      <div class="cube">
+        <div class="face front">PY</div><div class="face back">NET</div>
+        <div class="face right">SEC</div><div class="face left">WEB</div>
+        <div class="face top">TYPE</div><div class="face bottom">AI</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="split">
+    <section class="card next-card" aria-labelledby="next-step-heading">
+      <h2 id="next-step-heading">{{ next_step.title }}</h2>
+      <p>{{ next_step.reason }}</p>
       <a class="suggest-btn" href="{{ next_step.url }}">{{ next_step.action }}</a>
     </section>
-    <div class="stats" aria-label="Learning overview">
-      <div class="stat"><span class="stat-number">{{ stats["total_sessions"] }}</span><span class="stat-label">Study sessions</span></div>
-      <div class="stat"><span class="stat-number">{{ stats["total_minutes"] }}</span><span class="stat-label">Total minutes</span></div>
-      <div class="stat"><span class="stat-number">{{ dashboard_counts["pending_lessons"] }}</span><span class="stat-label">Pending lessons</span></div>
-      <div class="stat"><span class="stat-number">{{ dashboard_counts["pending_challenges"] }}</span><span class="stat-label">Open challenges</span></div>
+    {% if mission %}
+    <section class="card">
+      <h2>Today's mission: {{ mission["skill"] }}</h2>
+      <p>{{ mission["topic"] }}</p>
+      <p class="meta">{{ mission["objective"] }}. About {{ mission["minutes"] }} minutes.</p>
+      <a class="suggest-btn secondary" href="{{ url_for('timer', skill=mission['skill_id'], topic=mission['topic'], objective=mission['objective']) }}">Start mission</a>
+    </section>
+    {% endif %}
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>This week's path</h2>
+      <span class="meta">{{ days_done }} of 4 study days</span>
     </div>
-    <p class="meta">{{ dashboard_counts["due_reviews"] }} revision(s) due · {{ dashboard_counts["pending_assignments"] }} pending assignment(s) · {{ dashboard_counts["open_goals"] }} open goal(s)</p>
-<div class="level-card">
+    <ol class="path">
+      {% for d in week %}
+      <li class="node{% if d['done'] %} done{% endif %}{% if d['today'] %} today{% endif %}">
+        <span class="dot" aria-hidden="true">{% if d['done'] %}✓{% endif %}</span>
+        <span>{{ d["label"] }}</span>
+        <span class="sr-only">{% if d['done'] %}studied{% else %}not studied{% endif %}{% if d['today'] %}, today{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    <div class="goal-line">
+      <strong>{{ weekly_total }} of {{ weekly_goal }} minutes</strong>
+      <span class="meta">{% if goal_percent >= 100 %}Goal reached. Great work.{% else %}{{ weekly_goal - weekly_total }} to go{% endif %}</span>
+    </div>
+    <div class="xp-bar"><div class="xp-fill" style="--progress: {{ goal_percent }}%"></div></div>
+    {% if not studied_today %}
+    <p class="nudge">Nothing logged today yet. Even 10 minutes keeps your week moving.</p>
+    {% endif %}
+    <details>
+      <summary>Change weekly goal</summary>
+      <form method="post" action="{{ url_for('set_goal') }}" class="goal-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="goal">Minutes per week</label>
+        <input type="number" name="goal" id="goal" min="1" value="{{ weekly_goal }}" required>
+        <button type="submit">Save goal</button>
+      </form>
+    </details>
+  </section>
+
+  {% if due_reviews or scholarship_soon %}
+  <div class="split even">
+    {% if due_reviews %}
+    <section class="card review-card">
+      <h2>Revision due</h2>
+      {# One review on show; the rest open on demand #}
+      {% macro review_row(r) %}
+        <li class="row">
+          <div>
+            <strong>{{ r["skill"] }}</strong>: {{ r["topic"] }}<br>
+            <span class="meta">Day {{ r["interval"] }} review{% if r["days_late"] > 0 %}, {{ r["days_late"] }} day(s) late{% endif %}</span>
+          </div>
+          <form method="post" action="{{ url_for('mark_review') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="session_id" value="{{ r['session_id'] }}">
+            <input type="hidden" name="interval" value="{{ r['interval'] }}">
+            <button type="submit" class="secondary">Done</button>
+          </form>
+        </li>
+      {% endmacro %}
+      <ul class="history" style="align-self: stretch">
+        {{ review_row(due_reviews[0]) }}
+      </ul>
+      {% if due_reviews|length > 1 %}
+      <details style="align-self: stretch">
+        <summary>Show {{ due_reviews|length - 1 }} more</summary>
+        <ul class="history">
+          {% for r in due_reviews[1:] %}
+          {{ review_row(r) }}
+          {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
+    </section>
+    {% endif %}
+    {% if scholarship_soon %}
+    <section class="card">
+      <h2>Scholarship deadlines</h2>
+      <ul class="history">
+        {% for s in scholarship_soon %}
+        <li><strong>{{ s["name"] }}</strong><br><span class="meta">{{ s["deadline"] }}{% if not s["deadline_verified"] %} (NOT verified){% endif %}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <section class="card">
     <div class="level-top">
-        <span class="level-badge">LV {{ level["level"] }}</span>
-        <span class="level-title">{{ level["title"] }}</span>
+      <span class="level-badge">LV {{ level["level"] }}</span>
+      <span class="level-title">{{ level["title"] }}</span>
+      <span class="meta">{{ level["xp"] }}{% if level["next_needed"] %} of {{ level["next_needed"] }} XP{% else %} XP, top level reached{% endif %}</span>
     </div>
-    <div class="xp-bar">
-        <div class="xp-fill" style="--progress: {{ level['progress'] }}%"></div>
+    <div class="xp-bar"><div class="xp-fill" style="--progress: {{ level['progress'] }}%"></div></div>
+    <div class="stats" aria-label="Learning overview">
+      <div class="stat"><span class="stat-number">{{ stats["total_sessions"] }}</span><span class="stat-label">Sessions</span></div>
+      <div class="stat"><span class="stat-number">{{ stats["total_minutes"] }}</span><span class="stat-label">Minutes</span></div>
+      <a class="stat" href="{{ url_for('typing_page') }}"><span class="stat-number">{{ best_typing["best"] or "–" }}</span><span class="stat-label">Best typing WPM</span></a>
+      <a class="stat" href="{{ url_for('learn') }}"><span class="stat-number">{{ dashboard_counts["pending_lessons"] }}</span><span class="stat-label">Lessons left</span></a>
     </div>
-    <p class="xp-text">
-        {{ level["xp"] }} XP
-        {% if level["next_needed"] %}
-        / {{ level["next_needed"] }} XP for the next level
+    <p class="meta">Open challenges: {{ dashboard_counts["pending_challenges"] }}. Open goals: {{ dashboard_counts["open_goals"] }}.</p>
+  </section>
+
+  <section class="card">
+    <h2>Start a timer</h2>
+    <div class="skill-grid">
+      {% for skill in skills %}
+      <a class="skill-btn" href="{{ url_for('timer', skill=skill['id']) }}">{{ skill["name"] }}</a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="split even">
+    <section class="card">
+      <h2>Minutes per skill</h2>
+      <canvas id="skillChart" height="200"></canvas>
+    </section>
+    <section class="card">
+      <h2>Recent sessions</h2>
+      <ul class="history">
+        {% for s in sessions %}
+        <li><strong>{{ s["skill_name"] }}</strong>: {{ s["topic"] }}<br><span class="meta">{{ s["session_date"] }}, {{ s["minutes"] }} min</span></li>
         {% else %}
-        - top level reached!
-        {% endif %}
-    </p>
-</div>
-<h2>Badges</h2>
-<div class="badges">
-    {% for b in badges %}
-    <div class="badge{% if b['earned'] %} earned{% endif %}">
-        <span class="badge-icon">{{ b["icon"] }}</span>
+        <li>No sessions yet. Start a timer to record your first one.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Badges</h2>
+    <div class="badges">
+      {% for b in badges %}
+      <div class="badge{% if b['earned'] %} earned{% endif %}">
+        <span class="badge-icon" aria-hidden="true">{{ b["icon"] }}</span>
         <strong>{{ b["name"] }}</strong>
         <small>{{ b["goal"] }}</small>
         <small>{% if b["earned"] %}Earned{% else %}{{ b["progress"] }} / {{ b["target"] }}{% endif %}</small>
+      </div>
+      {% endfor %}
     </div>
-    {% endfor %}
-</div>
-    <div class="stats">
-    <div class="stat">
-        <span class="stat-number">{{ stats["total_sessions"] }}</span>
-        <span class="stat-label">Sessions</span>
-    </div>
-    <div class="stat">
-        <span class="stat-number">{{ stats["total_minutes"] }}</span>
-        <span class="stat-label">Minutes</span>
-    </div>
-</div>
-    <h2>This week</h2>
-<div class="week">
-    {% for d in week %}
-    <div class="day{% if d['done'] %} done{% endif %}{% if d['today'] %} today{% endif %}">{{ d["label"] }}</div>
-    {% endfor %}
-</div>
-<p>{{ days_done }} of 4 study days this week</p>
-{% if due_reviews %}
-<section class="card review-card">
-  <p class="suggest-label">Revision due</p>
-  <ul class="history">
-    {% for r in due_reviews %}
-    <li>
-      <strong>{{ r["skill"] }}</strong>: {{ r["topic"] }}
-      <span class="meta">
-        Day {{ r["interval"] }} review{% if r["days_late"] > 0 %}, {{ r["days_late"] }} day(s) late{% endif %}
-      </span>
-      <form method="post" action="{{ url_for('mark_review') }}">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="hidden" name="session_id" value="{{ r['session_id'] }}">
-        <input type="hidden" name="interval" value="{{ r['interval'] }}">
-        <button type="submit">Done</button>
-      </form>
-    </li>
-    {% endfor %}
-  </ul>
-</section>
-{% endif %}
-{% if not studied_today %}
-<section class="card reminder-card">
-  <p class="suggest-label">Reminder</p>
-  <p class="suggest-note">You haven't logged a session today. Even 10 minutes keeps your week moving.</p>
-</section>
-{% endif %}
+  </section>
 
-{% if scholarship_soon %}
-<section class="card">
-  <h2>Due soon</h2>
-  <ul class="history">
-    {% for s in scholarship_soon %}
-    <li><strong>{{ s["name"] }}</strong> <span class="meta">Scholarship · {{ s["deadline"] }}{% if not s["deadline_verified"] %} (NOT verified){% endif %}</span></li>
-    {% endfor %}
-  </ul>
-</section>
-{% endif %}
-<section class="card goal-card">
-  <p class="suggest-label">Weekly goal</p>
-  <h2 class="suggest-title">{{ weekly_total }} / {{ weekly_goal }} min</h2>
-  <div class="xp-bar">
-    <div class="xp-fill" style="--progress: {{ goal_percent }}%"></div>
-  </div>
-  <p class="suggest-note">
-    {% if goal_percent >= 100 %}
-      Goal reached. Amazing work this week!
-    {% else %}
-      {{ weekly_goal - weekly_total }} min to go this week.
-    {% endif %}
-  </p>
-</section>
-  <form method="post" action="{{ url_for('set_goal') }}" class="goal-form">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label for="goal">Change goal (minutes)</label>
-    <input type="number" name="goal" id="goal" min="1" value="{{ weekly_goal }}" required>
-    <button type="submit">Save goal</button>
-  </form>
-{% if mission %}
-<section class="card suggest-card">
-  <p class="suggest-label">Today's mission</p>
-  <h2 class="suggest-title">{{ mission["skill"] }}</h2>
-  <p class="suggest-note"><strong>Lesson:</strong> {{ mission["topic"] }}</p>
-  <p class="suggest-note"><strong>Objective:</strong> {{ mission["objective"] }}</p>
-  <p class="suggest-note">About {{ mission["minutes"] }} minutes</p>
-  <a class="suggest-btn" href="{{ url_for('timer', skill=mission['skill_id'], topic=mission['topic'], objective=mission['objective']) }}">Start learning</a>
-</section>
-{% endif %}
-<section class="card typing-tile">
-  <p class="suggest-label">Typing</p>
-  {% if best_typing["best"] %}
-    <h2 class="suggest-title">{{ best_typing["best"] }} WPM</h2>
-    <p class="suggest-note">Your best speed so far.</p>
-  {% else %}
-    <h2 class="suggest-title">No tests yet</h2>
-    <p class="suggest-note">Take a typing test to set your first record.</p>
-  {% endif %}
-  <a class="suggest-btn" href="{{ url_for('typing_page') }}">Open typing</a>
-</section>
-    <h2>My skills</h2>
-<div class="skill-grid">
-    {% for skill in skills %}
-    <a class="skill-btn" href="{{ url_for('timer', skill=skill['id']) }}">{{ skill["name"] }}</a>
-    {% endfor %}
-</div>
-<h2>Minutes per skill</h2>
-<canvas id="skillChart" height="200"></canvas>
-
-    <h2>Recent sessions</h2>
-    <ul>
-        {% for s in sessions %}
-        <li>{{ s["session_date"] }} - {{ s["skill_name"] }}: {{ s["topic"] }} ({{ s["minutes"] }} min)</li>
-        {% else %}
-        <li>No sessions yet.</li>
-        {% endfor %}
-    </ul>
-        <p><a class="suggest-btn" href="{{ url_for('backup') }}">Download backup</a></p>
-</div>
+  <p><a href="{{ url_for('backup') }}">Download backup</a></p>
 </div>
 
 <div id="xp-toast" class="xp-toast"></div>
@@ -227,6 +228,8 @@
         "rgba(251, 191, 36, 0.7)"
     ];
 
+    const inkColor = getComputedStyle(document.body).color;
+
     new Chart(document.getElementById("skillChart"), {
         type: "bar",
         data: {
@@ -241,14 +244,11 @@
             }]
         },
         options: {
+            indexAxis: "y",
             plugins: { legend: { display: false } },
             scales: {
-                x: { ticks: { color: "#e6ecff" }, grid: { display: false } },
-                y: {
-                    beginAtZero: true,
-                    ticks: { color: "#e6ecff" },
-                    grid: { color: "rgba(255, 255, 255, 0.08)" }
-                }
+                x: { beginAtZero: true, ticks: { color: inkColor }, grid: { color: "rgba(128, 128, 160, 0.2)" } },
+                y: { ticks: { color: inkColor }, grid: { display: false } }
             }
         }
     });

@@ -2,6 +2,9 @@ const counters = document.querySelectorAll(".stat-number");
 
 counters.forEach(function (counter) {
     const target = parseInt(counter.textContent, 10);
+    if (Number.isNaN(target)) {
+        return;
+    }
     const duration = 1000;
     const startTime = performance.now();
 

@@ -42,6 +42,7 @@ function animate() {
     requestAnimationFrame(animate);
 }
 
-if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+// Phones skip the moving dots: it keeps scrolling smooth and saves battery.
+if (!window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 900px)").matches) {
     animate();
 }
