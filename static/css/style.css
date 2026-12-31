@@ -292,3 +292,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     .sidebar.open { max-height: 80vh; max-height: 80dvh; overscroll-behavior: contain; }
     button:active, .suggest-btn:active, .skill-btn:active { transform: scale(0.97); }
 }
+
+@media (min-width: 901px) {
+    .nav-list { scrollbar-width: none; }
+    .nav-list::-webkit-scrollbar { display: none; }
+    .nav-tools { position: sticky; bottom: 0; padding-top: 0.5rem; background: var(--panel); }
+}git add static/css/style.css
